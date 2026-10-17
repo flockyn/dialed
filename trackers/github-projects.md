@@ -20,6 +20,7 @@ Settings in `tracker`:
   "owner": "octo",
   "number": 3,
   "projectId": "PVT_...",
+  "statusField": "Status",
   "statusFieldId": "PVTSSF_...",
   "states": {
     "backlog": { "name": "Backlog", "optionId": "f75ad846" },
@@ -40,9 +41,10 @@ Settings in `tracker`:
 gh project item-list <number> --owner <owner> --format json --limit 1000
 ```
 
-Keep items whose `status` equals the state's `name`, and whose `labels` include the owner label when one
+Every field appears under its lowercased name, so a status field named `Stage` is read as `stage`. Keep
+items whose status field equals the state's `name`, and whose `labels` include the owner label when one
 is set. Each item carries `id` (the item id), `content.number`, `content.repository`, `content.url`,
-`labels` and `linked pull requests`. The priority field appears under its lowercased name.
+`labels` and `linked pull requests`.
 
 **Move a card.**
 
