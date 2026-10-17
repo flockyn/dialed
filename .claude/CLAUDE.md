@@ -34,6 +34,11 @@ so far; follow them, and record new ones here when they are made.
 - GitLab, Linear and Jira come as **experimental** adapters in their own PR, marked so in `init`, until
   someone tests them against a real account. Bitbucket waits until a project needs it.
 - Test adapters against the private `cndrsdrmn/dialed-sandbox` repo and its board, never a real project.
+- GitHub goes through `gh`, not the GitHub MCP server: no always-on cost, `--jq` returns only the fields
+  needed, it covers boards and dependencies, and the commands can be tested by hand.
+- `gh` is checked only when a GitHub tracker is chosen. When it is missing or logged out, show the command
+  for the user's OS and wait; never install software or log in for them. Commands must work on macOS,
+  Linux and Windows (Claude Code runs Bash through Git Bash there).
 - `handoff` is `auto` (just before Claude Code compacts the context), a token count, or `off`. A hook
   reads the real usage from the transcript, since Claude cannot measure its own context.
 
