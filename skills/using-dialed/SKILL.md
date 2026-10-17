@@ -12,6 +12,8 @@ matches the moment instead of improvising.
 
 - **Merge only when the user says so.** Finishing review is not permission to merge.
 - **Build only what the card needs.** No refactors or extras outside its scope.
+- **Don't over-engineer.** The simplest change that works: no abstractions, options or layers for needs
+  the card doesn't have. A second real use is the trigger to generalize, not the first.
 - **Never claim done without evidence.** Run the project's checks and report the real output, failures included.
 - **Subagents only when the user asks for them.**
 - **Keep each project self-contained.** Never name or copy from unrelated projects in code, commits or PRs.

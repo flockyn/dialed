@@ -45,6 +45,9 @@ Every adapter maps the tracker's own columns to the five dialed states: `backlog
 - **Review cap:** how many cards may sit in `review` before no new work is picked up (default none).
 - **Owner label:** whether cards are split between people or machines by a label, and which label is
   this one's. This value is personal, so it goes in `.claude/dialed.local.json`, never the shared file.
+- **Handoff threshold:** when a long session should stop at a clean point and hand off to a fresh one.
+  `auto` (default) hands off just before Claude Code would compact the context; a number such as `500000`
+  hands off once the context reaches that many tokens; `off` never hands off.
 
 ## 5. Write the files
 
@@ -58,12 +61,13 @@ Every adapter maps the tracker's own columns to the five dialed states: `backlog
   "reviewCap": 10,
   "checks": { "api": "make check", "web": "pnpm test" },
   "conventions": ["CONTRIBUTING.md"],
-  "worktrees": { "dir": "worktrees", "portBase": 30000, "portStep": 10 }
+  "worktrees": { "dir": "worktrees", "portBase": 30000, "portStep": 10 },
+  "handoff": 500000
 }
 ```
 
 Leave out `workspace` for a single repo, and make `checks` a single string there. Leave out `reviewCap`
-and `worktrees` when the user does not want them.
+and `worktrees` when the user does not want them, and `handoff` when it is `auto`.
 
 `.claude/dialed.local.json`, personal: `{ "ownerLabel": "laptop" }`. Write it only when there is an
 owner label, and then, when the root is a repository, add it to the `.gitignore`.
