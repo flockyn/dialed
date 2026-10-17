@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "dialed",
+  "description": "Marketplace for the dialed plugin",
+  "owner": {
+    "name": "Candra Sudirman",
+    "email": "dev.cndrsdrmn@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "dialed",
+      "description": "Ship work from card to merged, fast and clean",
+      "version": "0.1.0",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

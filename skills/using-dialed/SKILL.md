@@ -1,0 +1,24 @@
+---
+name: using-dialed
+description: Use at the start of any session in a project that uses dialed, before picking up work, writing code, opening a PR or merging. Lists the dialed skills and the rules that hold in every step.
+---
+
+# Using dialed
+
+Dialed takes work from a tracker card to a verified merge. Each step has its own skill; use the one that
+matches the moment instead of improvising.
+
+## Rules that hold in every step
+
+- **Merge only when the user says so.** Finishing review is not permission to merge.
+- **Build only what the card needs.** No refactors or extras outside its scope.
+- **Never claim done without evidence.** Run the project's checks and report the real output, failures included.
+- **Subagents only when the user asks for them.**
+- **Keep each project self-contained.** Never name or copy from unrelated projects in code, commits or PRs.
+- **The project's own conventions win.** When its docs and a dialed skill disagree, follow the project and say so.
+
+## Skills
+
+| Skill | Use when |
+|---|---|
+| `using-dialed` | Starting a session (this skill) |
