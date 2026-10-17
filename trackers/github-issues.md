@@ -1,14 +1,15 @@
 # Tracker: GitHub Issues
 
 Cards are plain GitHub issues, for projects without a Projects board. A label holds each open state and a
-closed issue is `done`. Needs `gh` logged in.
+closed issue is `done`.
 
 ## Setup
 
-1. List the repositories whose issues are cards: the origin repository, or each repository in a workspace.
-2. Agree a label for each of `backlog`, `ready`, `doing` and `review` with the user (default
+1. Check `gh` as `${CLAUDE_PLUGIN_ROOT}/tools/gh.md` says. Stop until it passes.
+2. List the repositories whose issues are cards: the origin repository, or each repository in a workspace.
+3. Agree a label for each of `backlog`, `ready`, `doing` and `review` with the user (default
    `status: backlog`, `status: ready`, `status: doing`, `status: review`).
-3. Create the labels that are missing, in every repository:
+4. Create the labels that are missing, in every repository:
 
 ```sh
 gh label create "status: ready" -R <owner/repo> --color 0E8A16 --force

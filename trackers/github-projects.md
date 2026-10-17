@@ -1,16 +1,16 @@
 # Tracker: GitHub Projects
 
 Cards are issues on a GitHub Project (v2) board; the board's single-select status field holds the state.
-Needs `gh` logged in with the `project` scope (`gh auth refresh -s project`).
 
 ## Setup
 
-1. Find the board: `gh project list --owner <owner> --format json`, and confirm the number with the user.
-2. Get its id: `gh project view <number> --owner <owner> --format json --jq .id`.
-3. List its fields: `gh project field-list <number> --owner <owner> --format json`. Take the status field
+1. Check `gh`, including the `project` scope, as `${CLAUDE_PLUGIN_ROOT}/tools/gh.md` says. Stop until it passes.
+2. Find the board: `gh project list --owner <owner> --format json`, and confirm the number with the user.
+3. Get its id: `gh project view <number> --owner <owner> --format json --jq .id`.
+4. List its fields: `gh project field-list <number> --owner <owner> --format json`. Take the status field
    (usually `Status`) and map its options to the five dialed states with the user. Options left unmapped
    stay out of the workflow.
-4. Ask whether a single-select field orders the work (such as `Priority`); its option order is the ranking.
+5. Ask whether a single-select field orders the work (such as `Priority`); its option order is the ranking.
 
 Settings in `tracker`:
 
