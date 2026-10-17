@@ -22,3 +22,4 @@ matches the moment instead of improvising.
 | Skill | Use when |
 |---|---|
 | `using-dialed` | Starting a session (this skill) |
+| `init` | Setting dialed up for a project; the user runs it. If `.claude/dialed.json` is missing, suggest `/dialed:init` |
