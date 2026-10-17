@@ -1,0 +1,46 @@
+# Dialed
+
+A Claude Code plugin that takes work from a tracker card to a verified merge. These are the decisions made
+so far; follow them, and record new ones here when they are made.
+
+## Scope and position
+
+- Dialed is the delivery layer: tracker, worktrees, review, safe merge, session handoff. It also carries
+  short planning, design, TDD and debugging skills so it works on its own.
+- It is self-contained. When a dedicated skill such as `tdd` or `code-review` is installed, a dialed skill
+  may say to prefer it, but never depends on it.
+- Build only what a real project needs now. A new tracker or host adapter is added when a project needs it.
+
+## Naming
+
+- Skills double as slash commands (`/dialed:<name>`), so there is no `commands/` directory.
+- Skill names are short verbs: `using-dialed`, `init`, `shape`, `plan`, `design`, `pick`, `worktree`,
+  `tdd`, `debug`, `verify`, `raise`, `review`, `sync`, `merge`, `delegate`, `handoff`.
+- `raise` opens the pull or merge request. Not `pr` (GitHub-only) and not `propose` (in OpenSpec that is
+  a spec written before any code).
+
+## Who can trigger a skill
+
+- `using-dialed` is Claude-only (`user-invocable: false` once it is loaded by a hook).
+- `init` is user-only (`disable-model-invocation: true`).
+- `merge` stays loadable by Claude: if it were user-only, a merge asked for in plain words would skip its
+  checklist. The guard is a hook that blocks `gh pr merge` without `--match-head-commit`.
+
+## Settings
+
+- Project settings live in `.claude/dialed.json`, written by `init`, shared with the team.
+- Tracker adapters live in `trackers/` and are read only when needed. Supported: `github-projects` and
+  `local`. Code host: GitHub only.
+- `handoff` is `auto` (just before Claude Code compacts the context), a token count, or `off`. A hook
+  reads the real usage from the transcript, since Claude cannot measure its own context.
+
+## Writing skills and examples
+
+- One line per rule, mostly checklist; keep the always-on cost small (`claude plugin details`).
+- Examples use made-up data. Never copy names, ids or content from another project.
+
+## Working on this repo
+
+- Branch from `main`, open a PR, and run `claude plugin validate .` before pushing.
+- Merge only when the user says so: squash, pinned with `--match-head-commit`.
+- MIT, copyright Candra Sudirman. The repo stays private until the core skills are ready.
