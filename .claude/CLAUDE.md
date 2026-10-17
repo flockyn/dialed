@@ -9,7 +9,7 @@ so far; follow them, and record new ones here when they are made.
   short planning, design, TDD and debugging skills so it works on its own.
 - It is self-contained. When a dedicated skill such as `tdd` or `code-review` is installed, a dialed skill
   may say to prefer it, but never depends on it.
-- Build only what a real project needs now. A new tracker or host adapter is added when a project needs it.
+- Build only what a real project needs now: no abstractions, options or layers ahead of a real need.
 
 ## Naming
 
@@ -29,8 +29,11 @@ so far; follow them, and record new ones here when they are made.
 ## Settings
 
 - Project settings live in `.claude/dialed.json`, written by `init`, shared with the team.
-- Tracker adapters live in `trackers/` and are read only when needed. Supported: `github-projects` and
-  `local`. Code host: GitHub only.
+- Tracker adapters live in `trackers/` and are read only when needed. Supported and tested against a
+  sandbox: `github-projects`, `github-issues`, `local`. Code host: GitHub, or `none` without a remote.
+- GitLab, Linear and Jira come as **experimental** adapters in their own PR, marked so in `init`, until
+  someone tests them against a real account. Bitbucket waits until a project needs it.
+- Test adapters against the private `cndrsdrmn/dialed-sandbox` repo and its board, never a real project.
 - `handoff` is `auto` (just before Claude Code compacts the context), a token count, or `off`. A hook
   reads the real usage from the transcript, since Claude cannot measure its own context.
 
