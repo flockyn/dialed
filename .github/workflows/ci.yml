@@ -80,6 +80,8 @@ jobs:
         run: bash scripts/ci-hooks.sh
       - name: Run the adapter commands against the sandbox
         run: bash scripts/ci-smoke.sh
+      - name: Run the merge guard against made-up commands
+        run: bash scripts/ci-merge-guard.sh
 
   # Costs API usage, so it runs only by hand or on a pull request labelled e2e.
   e2e:
