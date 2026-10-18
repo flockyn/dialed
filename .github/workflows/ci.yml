@@ -96,6 +96,7 @@ jobs:
           git init -q -b main
           git remote add origin https://github.com/flockyn/dialed-sandbox.git
           echo ".dialed/" >> .git/info/exclude
+          git -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m init
       - name: Run /dialed:init and card operations
         uses: anthropics/claude-code-action@v1
         with:
