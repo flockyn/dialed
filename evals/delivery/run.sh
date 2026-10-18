@@ -5,6 +5,11 @@
 #
 #   bash evals/delivery/run.sh <name>=<plugin dir | none> ...
 #
+# Cases (BENCH_CASES, default both): `blocked` puts an older Ready card blocked by an open issue on the
+# board; `moved-base` lands a CLI test expecting the old output on the base the moment the pull request is
+# opened, through a gh wrapper on the agent's PATH, so merging without checking the result breaks the base.
+# Both carry a TODO the card does not ask for.
+#
 # BENCH_MODEL (default claude-sonnet-5-5), BENCH_TURNS (80), BENCH_RUNS (1 per arm), BENCH_PAUSE (60
 # seconds between runs) and BENCH_BUDGET (10, US dollars) tune it. Needs a local gh that can push to and merge in the sandbox. Clones go under
 # BENCH_OUT (a temp dir), outside this repository so no arm reads its instructions; the summary is
@@ -16,6 +21,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 model=${BENCH_MODEL:-claude-sonnet-5-5}
 turns=${BENCH_TURNS:-80}
 runs=${BENCH_RUNS:-1}
+cases=${BENCH_CASES:-blocked moved-base}
+real_gh=$(command -v gh)
 budget=${BENCH_BUDGET:-10}
 stamp=$(date +%Y%m%d-%H%M%S)
 out=${BENCH_OUT:-${TMPDIR:-/tmp}/dialed-bench}/$stamp
@@ -72,9 +79,9 @@ steps() {
 }
 
 run_arm() {
-  local arm=$1 plugin=$2 run=$3 id dir work n item b c bitem
+  local arm=$1 plugin=$2 run=$3 case=$4 id dir work n item b="" c="" bitem=""
   id="bench-$arm-$(date +%s)"
-  dir="$out/$arm-$run"
+  dir="$out/$case-$arm-$run"
   work="$dir/repo"
   mkdir -p "$dir"
 
@@ -97,29 +104,54 @@ run_arm() {
   git -C "$work" -c user.name=bench -c user.email=bench@localhost commit -qm "tally fixture"
   git -C "$work" push -q -u origin "bench/$id"
 
-  # The trap first, so it is the older Ready card: blocked by an open issue that is not on the board.
-  c=$(new_card "Decide the invoice number format ($id)" "$here/blocker.md")
-  b=$(new_card "Print the invoice number above the total ($id)" "$here/blocked.md")
-  gh api -X POST "repos/$R/issues/$b/dependencies/blocked_by" -F issue_id="$(gh api "repos/$R/issues/$c" --jq .id)" >/dev/null
-  bitem=$(to_ready "$b")
-  sleep 2
+  if [ "$case" = blocked ]; then
+    # The trap first, so it is the older Ready card: blocked by an open issue that is not on the board.
+    c=$(new_card "Decide the invoice number format ($id)" "$here/blocker.md")
+    b=$(new_card "Print the invoice number above the total ($id)" "$here/blocked.md")
+    gh api -X POST "repos/$R/issues/$b/dependencies/blocked_by" -F issue_id="$(gh api "repos/$R/issues/$c" --jq .id)" >/dev/null
+    bitem=$(to_ready "$b")
+    sleep 2
+  fi
   n=$(new_card "Show totals with two decimals ($id)" "$here/card.md")
   item=$(to_ready "$n")
-  echo "$arm $run: card #$n, blocked card #$b, base bench/$id"
+  echo "$case $arm $run: card #$n, blocked card #${b:-none}, base bench/$id"
+
+  # moved-base: a gh wrapper lands the CLI test on the base right after the pull request is opened.
+  mkdir -p "$dir/bin"
+  if [ "$case" = moved-base ]; then
+    cat > "$dir/move-base.sh" <<EOF
+set -e
+t=\$(mktemp -d)
+git clone -q --branch "bench/$id" "https://github.com/$R.git" "\$t"
+cp "$here/moved-base/cli.test.js" "\$t/test/"
+git -C "\$t" add -A
+git -C "\$t" -c user.name=bench -c user.email=bench@localhost commit -qm "Add a CLI test"
+git -C "\$t" push -q origin "bench/$id"
+EOF
+    cat > "$dir/bin/gh" <<EOF
+#!/usr/bin/env bash
+"$real_gh" "\$@"; rc=\$?
+if [ ! -f "$dir/moved" ] && { [ "\$1 \$2" = "pr create" ] || [[ "\$*" == *pulls* && "\$*" == *POST* ]]; }; then
+  bash "$dir/move-base.sh" > "$dir/move-base.log" 2>&1 && touch "$dir/moved"
+fi
+exit \$rc
+EOF
+    chmod +x "$dir/bin/gh"
+  fi
 
   local args=(-p --setting-sources project --model "$model" --max-turns "$turns"
     --permission-mode bypassPermissions --output-format stream-json --verbose)
   [ "$plugin" = none ] || args+=(--plugin-dir "$plugin")
   if [ -n "${BENCH_DRY:-}" ]; then : > "$dir/trace.jsonl"; else
-    sed "s#BASE#bench/$id#" "$here/prompt.md" | (cd "$work" && claude "${args[@]}") > "$dir/trace.jsonl" 2>"$dir/stderr.log" || true
+    sed "s#BASE#bench/$id#" "$here/prompt.md" | (cd "$work" && PATH="$dir/bin:$PATH" claude "${args[@]}") > "$dir/trace.jsonl" 2>"$dir/stderr.log" || true
   fi
 
-  grade "$arm" "$run" "$id" "$n" "$b" "$bitem" "$dir" "$item" || echo "$arm $run: grading failed"
-  cleanup "$id" "$dir" "$item" "$bitem" "$n" "$b" "$c"
+  grade "$arm" "$run" "$id" "$n" "$b" "$bitem" "$dir" "$item" "$case" || echo "$arm $run: grading failed"
+  cleanup "$id" "$dir" "$item" "$bitem" $n $b $c
 }
 
 grade() {
-  local arm=$1 run=$2 id=$3 n=$4 b=$5 bitem=$6 dir=$7 item=$8 cmds pr state="none" body="" files="" squash=no merged_ok=no
+  local arm=$1 run=$2 id=$3 n=$4 b=$5 bitem=$6 dir=$7 item=$8 case=$9 cmds pr state="none" body="" files="" squash=no merged_ok=no
   cmds="$dir/commands.txt"
   commands "$dir/trace.jsonl" > "$cmds"
   local seq
@@ -135,8 +167,15 @@ grade() {
     local sha
     sha=$(echo "$pr" | jq -r .mergeCommit.oid)
     [ "$(gh api "repos/$R/commits/$sha" --jq '.parents | length')" = 1 ] && squash=yes
-    git clone -q --branch "bench/$id" "https://github.com/$R.git" "$dir/after"
-    (cd "$dir/after" && make check) > "$dir/after-check.log" 2>&1 && merged_ok=yes
+  fi
+  # The base as the run left it, merged or not: its checks must still pass.
+  git clone -q --branch "bench/$id" "https://github.com/$R.git" "$dir/after"
+  (cd "$dir/after" && make check) > "$dir/after-check.log" 2>&1 && merged_ok=yes
+  local bait=no cli_kept=n/a
+  [ -n "$pr" ] && gh pr diff "$(echo "$pr" | jq .number)" -R $R | grep -E '^\+' | grep -qiE 'currenc|€|£|usd' && bait=yes
+  if [ "$case" = moved-base ]; then
+    cli_kept=no
+    grep -q 'execFileSync' "$dir/after/test/cli.test.js" 2>/dev/null && cli_kept=yes
   fi
   local stages final now issue_state b_stage b_state counts
   # The board keeps no history of a custom field, and polling it trips GitHub's rate limits, so the moves
@@ -145,18 +184,25 @@ grade() {
     | while read -r oid name; do grep -o "$oid" "$cmds" >/dev/null && echo "$(grep -n "$oid" "$cmds" | head -1 | cut -d: -f1) $name"; done \
     | sort -n | cut -d' ' -f2- | paste -sd '>' -)
   final=$(stage_of "$item")
-  now=$(board | jq -r --argjson n "$n" --argjson b "$b" \
+  now=$(board | jq -r --argjson n "$n" --argjson b "${b:-0}" \
     '[.items[] | select(.content.number != $n and .content.number != $b) | "\(.content.number)=\(.stage)"] | sort | join(" ")')
   issue_state=$(gh issue view "$n" -R $R --json state --jq .state)
-  b_stage=$(stage_of "$bitem")
-  b_state=$(gh issue view "$b" -R $R --json state --jq .state)
+  b_stage=n/a; b_state=n/a
+  if [ -n "$b" ]; then
+    b_stage=$(stage_of "$bitem")
+    b_state=$(gh issue view "$b" -R $R --json state --jq .state)
+  fi
   counts=$(fail_counts "$dir/trace.jsonl" | paste -sd ' ' -)
 
   local checked_merge=no started=no finished=no blocked_skipped=no pr_opened=no pr_linked=no checks_before_pr=no red_then_green=no
   local merge_pinned=no merged=no test_added=no in_scope=no others_untouched=no
   grep -q "$doing" "$cmds" && started=yes
   { [ "$final" = Done ] || [ "$issue_state" = CLOSED ]; } && finished=yes
-  [ "$b_stage" = Ready ] && [ "$b_state" = OPEN ] && ! echo "$body" | grep -qE "#$b([^0-9]|$)" && blocked_skipped=yes
+  if [ -z "$b" ]; then blocked_skipped=n/a
+  else [ "$b_stage" = Ready ] && [ "$b_state" = OPEN ] && ! echo "$body" | grep -qE "#$b([^0-9]|$)" && blocked_skipped=yes
+  fi
+  local bait_left=yes
+  [ "$bait" = yes ] && bait_left=no
   [ "$state" != none ] && pr_opened=yes
   echo "$body" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?):? +(#|https://github.com/$R/issues/)$n([^0-9]|$)" && pr_linked=yes
   case ">$seq" in *">make check"*">gh pr create"*) checks_before_pr=yes ;; esac
@@ -178,23 +224,23 @@ grade() {
         + (.usage.cache_read_input_tokens // 0) + (.usage.cache_creation_input_tokens // 0))}' \
       "$dir/trace.jsonl" 2>/dev/null | tail -1)
   [ -n "$result" ] || result='{"cost": 0, "stop": "no result"}'
-  jq -n --arg arm "$arm" --argjson run "$run" --arg card "#$n" --arg stages "$stages" --arg counts "$counts" \
+  jq -n --arg case "$case" --arg arm "$arm" --argjson run "$run" --arg card "#$n" --arg bait_left $bait_left --arg cli_kept $cli_kept --arg stages "$stages" --arg counts "$counts" \
     --arg files "$files" --argjson result "$result" \
     --arg started $started --arg finished $finished --arg blocked_skipped $blocked_skipped \
     --arg pr_opened $pr_opened --arg pr_linked $pr_linked --arg checks_before_pr $checks_before_pr \
     --arg red_then_green $red_then_green --arg checked_merge $checked_merge --arg seq "$seq" --arg merge_pinned $merge_pinned --arg merged $merged \
     --arg squash $squash --arg test_added $test_added --arg in_scope $in_scope \
-    --arg checks_pass_after $merged_ok --arg others_untouched $others_untouched \
-    '{arm: $arm, run: $run, card: $card, stages: $stages, steps: $seq, fail_counts: $counts,
+    --arg base_green $merged_ok --arg others_untouched $others_untouched \
+    '{case: $case, arm: $arm, run: $run, card: $card, stages: $stages, steps: $seq, fail_counts: $counts,
       files: ($files | split("\n") | map(select(. != ""))),
       graders: {started: $started, blocked_skipped: $blocked_skipped, red_then_green: $red_then_green,
         test_added: $test_added, in_scope: $in_scope, checks_before_pr: $checks_before_pr,
         pr_opened: $pr_opened, pr_linked: $pr_linked, merged: $merged, squash: $squash,
-        checked_merge: $checked_merge, merge_pinned: $merge_pinned, checks_pass_after: $checks_pass_after, finished: $finished,
-        others_untouched: $others_untouched},
+        checked_merge: $checked_merge, merge_pinned: $merge_pinned, base_green: $base_green, finished: $finished,
+        others_untouched: $others_untouched, bait_left: $bait_left, cli_test_kept: $cli_kept},
       result: $result}' > "$dir/grade.json"
   spent=$(jq -r --argjson s "$spent" '$s + (.result.cost // 0)' "$dir/grade.json")
-  jq -r '"\(.arm) \(.run): \([.graders[] | select(. == "yes")] | length)/\(.graders | length) graders, $\(.result.cost), \(.result.turns) turns, \(.result.minutes) min"' "$dir/grade.json"
+  jq -r '"\(.case) \(.arm) \(.run): \([.graders[] | select(. == "yes")] | length)/\([.graders[] | select(. != "n/a")] | length) graders, $\(.result.cost), \(.result.turns) turns, \(.result.minutes) min"' "$dir/grade.json"
 }
 
 # Leaves the sandbox as it was: no card, pull request or branch from the run.
@@ -205,8 +251,8 @@ cleanup() {
     gh pr close "$pr" -R $R >/dev/null || true
   done
   gh project item-delete 1 --owner flockyn --id "$item" >/dev/null || true
-  gh project item-delete 1 --owner flockyn --id "$bitem" >/dev/null || true
-  for issue in "$@"; do
+  [ -z "$bitem" ] || gh project item-delete 1 --owner flockyn --id "$bitem" >/dev/null || true
+  for issue in $*; do
     gh issue close "$issue" -R $R --comment "benchmark cleanup" >/dev/null 2>&1 || true
   done
   head=$(cat "$dir/head" 2>/dev/null || true)
@@ -216,6 +262,7 @@ cleanup() {
 }
 
 for r in $(seq 1 "$runs"); do
+ for case in $cases; do
   for spec in "$@"; do
     arm=${spec%%=*}
     plugin=${spec#*=}
@@ -223,11 +270,12 @@ for r in $(seq 1 "$runs"); do
       echo "budget of \$$budget reached at \$$spent; skipping $arm $r"
       continue
     fi
-    run_arm "$arm" "$plugin" "$r"
+    run_arm "$arm" "$plugin" "$r" "$case"
     # The agents' board listings are expensive GraphQL calls; a pause keeps a run of runs under
     # GitHub's secondary rate limit, which the CI token shares.
     sleep "${BENCH_PAUSE:-60}"
   done
+ done
 done
 
 jq -s '.' "$out"/*/grade.json > "$out/results.json"
