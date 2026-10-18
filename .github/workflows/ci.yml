@@ -82,6 +82,7 @@ jobs:
     environment: e2e
     permissions:
       contents: read
+      id-token: write
     env:
       GH_TOKEN: ${{ secrets.SANDBOX_TOKEN }}
     steps:
@@ -100,13 +101,26 @@ jobs:
         run: |
           curl -fsSL https://claude.ai/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      # Runs the CLI directly: promotional credit does not cover the GitHub action or a federated service
-      # account, but does cover Claude Code with an API key. The key lives in the e2e environment only.
+      # Runs the CLI directly, since promotional credit does not cover the GitHub action. It authenticates by
+      # workload identity federation: GitHub's identity token, kept fresh in a file, is exchanged by the CLI.
       - name: Run /dialed:init and card operations
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          ANTHROPIC_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/identity-token
           RUN_ID: ${{ github.run_id }}
         run: |
+          # Each identity token can be exchanged once and expires within minutes, so refresh it in the background.
+          fetch_token() {
+            curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE.new"
+            mv "$ANTHROPIC_IDENTITY_TOKEN_FILE.new" "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+          }
+          fetch_token
+          (while sleep 240; do fetch_token; done) &
+          trap 'kill $!' EXIT
           claude -p --plugin-dir .dialed --permission-mode bypassPermissions --max-turns 60 <<EOF
           /dialed:init
 
