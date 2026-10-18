@@ -48,6 +48,12 @@ so far; follow them, and record new ones here when they are made.
   leftovers; only all three clean lets `raise` or "done" go on. Adapters gained "Read a card" for it.
 - `review` reports in the conversation and posts to GitHub only when asked; it never approves the
   user's own pull request (it comments instead) and a failing or pending check is a blocking finding.
+- `shape` shows the cards and creates them only after the user confirms, in `backlog` or `ready` as they
+  say. Each card is one pull request with checkable points; out of scope is noted, never carded unasked.
+- `design` runs only for a real choice, with two or three options at most, and records the decision where
+  the project keeps decisions or as a card comment, never in a new docs location.
+- `plan` keeps its steps in the conversation, or a card comment when asked, and never commits a plan file;
+  a card too big for one pull request goes back to `shape`. "Read a card" returns its comments for this.
 - `pick` resumes a card already in `doing` before offering new ones, skips blocked cards and says so,
   and never picks unasked. Its lists follow the owner label, except the review cap, which counts the
   whole team's `review` column.

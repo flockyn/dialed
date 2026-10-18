@@ -50,7 +50,7 @@ gh issue edit "$b" -R $R --remove-label "status: backlog" --add-label "status: r
 gh issue view "$b" -R $R --json labels --jq '[.labels[].name]' | grep -q '"status: ready"' || fail "move to ready not applied"
 echo "#$b moved to ready"
 
-[ "$(gh issue view "$b" -R $R --json number,title,body,labels,state --jq .body)" = "Smoke test card" ] \
+[ "$(gh issue view "$b" -R $R --json number,title,body,labels,state,comments --jq .body)" = "Smoke test card" ] \
   || fail "reading #$b did not return its body"
 echo "#$b read with its body"
 
