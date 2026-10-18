@@ -26,6 +26,8 @@ so far; follow them, and record new ones here when they are made.
 - `using-dialed` lists the flow, `pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`, and
   each skill names the next: asked to take a card to merged, a session otherwise loaded only `pick` and
   `merge` and skipped the tests-first, verify and raise steps.
+- With `host: none` and the merge allowed up front, the flow skips `raise`, and `merge` squashes straight
+  onto a base that has not moved, moving a `local` card to done in that commit: one board edit, no trial.
 - Checks are not rerun on a tree they already passed on: `verify` reuses a green run with nothing changed
   since, and `merge` skips its trial when the base has not moved past the checked head.
 - `using-dialed` is loaded by a `SessionStart` hook that prints its body inside a dialed project, on

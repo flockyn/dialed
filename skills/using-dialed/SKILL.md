@@ -29,6 +29,8 @@ whole way at once ("take the next card to merged"):
 
 - `design` comes before `plan` when the approach is open; `debug` takes over when something fails.
 - `merge` only when the user said so, now or up front. `review` when asked.
+- With `host: none` and the merge already allowed, skip `raise`: there is no pull request to open, and
+  `merge` moves the card to done.
 - Never skip a step because the change looks small. A step that does not apply (no worktrees set up,
   no code host) is skipped by its own skill, which says so.
 

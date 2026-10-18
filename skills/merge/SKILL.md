@@ -62,7 +62,12 @@ Delete the branch only when the project's conventions say so.
 
 ## Without a code host
 
-When `host` is `none`, there is no pull request: trial the branch on the local base (`git worktree add
---detach "$trial" <base>`, `git -C "$trial" merge --squash <branch>`) and run step 3. When it passes,
-commit the squash in the trial with the branch's summary, run `git merge --ff-only <that commit>` on the
-base branch, and remove the worktree.
+When `host` is `none`, there is no pull request.
+
+- **Base not moved** (`git merge-base --is-ancestor <base> <branch>`) and the full checks passed on the
+  branch's last commit in this session: squash straight onto it, `git switch <base>`, `git merge --squash
+  <branch>`, and commit once with the branch's summary and the card id.
+- **Otherwise** trial it: `git worktree add --detach "$trial" <base>`, `git -C "$trial" merge --squash
+  <branch>`, and run step 3. When it passes, commit the squash in the trial, run `git merge --ff-only
+  <that commit>` on the base branch, and remove the worktree.
+- With the `local` tracker, move the card to `done` in that same commit.
