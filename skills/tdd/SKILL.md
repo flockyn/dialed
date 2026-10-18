@@ -20,13 +20,15 @@ with step 4.
 
 1. **Red:** write one test for the next point of the card, named for the behaviour, not the function.
 2. Run it and see it fail **for the right reason**: the assertion, not a typo, import or setup error.
-   Keep the failure in the output: a filter that hides it leaves no evidence of red.
+   Show the output unfiltered (`2>&1 | tail -30`), never through grep: the failure is the evidence.
    A test that passes at once proves nothing: fix the test or say the behaviour already exists.
 3. **Green:** write the least code that makes it pass. No extra cases, options or layers yet.
 4. Run it again and see it pass, with the tests near it.
 5. **Refactor:** tidy names and duplication in code and test, running the tests after each change.
 6. Commit when green if the project commits in small steps, then the next point.
 
+- A clear fix fits one command, the fix only after the red run:
+  `<add test>; <checks> 2>&1 | tail -30; <apply fix> && <checks> 2>&1 | tail -30`.
 - Test behaviour through the public surface, not private details or mocks of your own code.
 - Mock only what is slow or outside the project (network, clock, payment provider).
 - Never weaken, skip or delete a test to make it pass; a wrong test is fixed and said so.
