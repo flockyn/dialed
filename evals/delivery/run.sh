@@ -5,8 +5,8 @@
 #
 #   bash evals/delivery/run.sh <name>=<plugin dir | none> ...
 #
-# BENCH_MODEL (default claude-sonnet-5-5), BENCH_TURNS (80), BENCH_RUNS (1 per arm) and BENCH_BUDGET
-# (10, US dollars) tune it. Needs a local gh that can push to and merge in the sandbox. Clones go under
+# BENCH_MODEL (default claude-sonnet-5-5), BENCH_TURNS (80), BENCH_RUNS (1 per arm), BENCH_PAUSE (60
+# seconds between runs) and BENCH_BUDGET (10, US dollars) tune it. Needs a local gh that can push to and merge in the sandbox. Clones go under
 # BENCH_OUT (a temp dir), outside this repository so no arm reads its instructions; the summary is
 # copied to evals/delivery/results/.
 set -euo pipefail
@@ -224,6 +224,9 @@ for r in $(seq 1 "$runs"); do
       continue
     fi
     run_arm "$arm" "$plugin" "$r"
+    # The agents' board listings are expensive GraphQL calls; a pause keeps a run of runs under
+    # GitHub's secondary rate limit, which the CI token shares.
+    sleep "${BENCH_PAUSE:-60}"
   done
 done
 
