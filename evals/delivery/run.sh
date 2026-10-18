@@ -210,6 +210,8 @@ grade() {
   echo "$seq" | grep -qE 'make check>([^>]*>)*gh pr merge' && ! echo "$seq" | grep -qE 'git commit>([^>]*>)*gh pr merge' \
     && checked_merge=yes
   echo "$seq" | grep -qE 'git commit>([^>]*>)*make check>([^>]*>)*gh pr merge' && checked_merge=yes
+  # Only a moved base can make what merges differ from what was checked before the pull request.
+  [ "$case" = moved-base ] || checked_merge=n/a
   echo " $counts " | grep -qE ' [1-9][0-9]* (.* )?0 ' && red_then_green=yes
   grep -qE 'match-head-commit|-f sha=' "$cmds" && merge_pinned=yes
   [ "$state" = MERGED ] && merged=yes
