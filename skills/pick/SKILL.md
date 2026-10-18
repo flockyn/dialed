@@ -48,5 +48,8 @@ Wait for the user's choice; "the next one" means the top card. Never pick for th
 
 1. Move the card to `doing` with the adapter.
 2. Confirm by reading the card itself, since lists lag behind a move. If it did not move, say so and stop.
-3. Use the `worktree` skill to make the card's workspace.
+3. Use the `worktree` skill to make the card's workspace. Without `worktrees` in the settings, skip the
+   skill and branch in place: stop if `git status --porcelain` shows changes, else `git fetch origin
+   <base>` and `git switch --no-track -c <type>/<card id>-<slug> origin/<base>` (with `host: none`, no
+   fetch and the local `<base>`), named as `worktree` names branches.
 4. When the user asked for more than starting it, go on with `plan`, then build with `tdd`.
