@@ -96,28 +96,26 @@ jobs:
           git remote add origin https://github.com/flockyn/dialed-sandbox.git
           echo ".dialed/" >> .git/info/exclude
           git -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m init
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Runs the CLI directly: promotional credit does not cover the GitHub action or a federated service
+      # account, but does cover Claude Code with an API key. The key lives in the e2e environment only.
       - name: Run /dialed:init and card operations
-        uses: anthropics/claude-code-action@v1
-        with:
-          # An API key, not workload identity federation: promotional credit does not cover a federated
-          # service account. The key lives in the e2e environment, so only this job can read it.
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          # The action checks the run's own repository with this token; Claude's gh calls get the sandbox token.
-          github_token: ${{ github.token }}
-          settings: '{"env": {"GH_TOKEN": "${{ secrets.SANDBOX_TOKEN }}"}}'
-          claude_args: --plugin-dir .dialed --permission-mode bypassPermissions --max-turns 60
-          prompt: |
-            /dialed:init
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          claude -p --plugin-dir .dialed --permission-mode bypassPermissions --max-turns 60 <<EOF
+          /dialed:init
 
-            My answers up front, don't ask anything: tracker github-projects, board number 1 of owner flockyn,
-            its status field is "Stage" (Backlog, Ready, In progress, In review, Done; leave On Hold out),
-            no priority field, accept the detected host and checks, no worktrees, no review cap, no owner label.
+          My answers up front, don't ask anything: tracker github-projects, board number 1 of owner flockyn,
+          its status field is "Stage" (Backlog, Ready, In progress, In review, Done; leave On Hold out),
+          no priority field, accept the detected host and checks, no worktrees, no review cap, no owner label.
 
-            After init, use the github-projects adapter to create a card titled "e2e ${{ github.run_id }}" in
-            flockyn/dialed-sandbox and move it to ready.
-      # The action hides Claude's output, so show only the final result message when it fails.
-      - name: Show why Claude stopped
-        if: failure()
-        run: jq -r '.[] | select(.type == "result") | .result // .errors // "no message"' "$RUNNER_TEMP/claude-execution-output.json" || true
+          After init, use the github-projects adapter to create a card titled "e2e $RUN_ID" in
+          flockyn/dialed-sandbox and move it to ready.
+          EOF
       - name: Check the settings and the card
         run: bash .dialed/.github/e2e-check.sh
