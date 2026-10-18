@@ -52,4 +52,5 @@ so far; follow them, and record new ones here when they are made.
 
 - Branch from `main`, open a PR, and run `claude plugin validate .` before pushing.
 - Merge only when the user says so: squash, pinned with `--match-head-commit`.
-- MIT, copyright Candra Sudirman. The repo stays private until the core skills are ready.
+- Owned by the Flockyn organization (`flockyn/dialed`), MIT, copyright Flockyn. The repo stays private
+  until the core skills are ready.
