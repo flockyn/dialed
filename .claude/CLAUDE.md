@@ -61,6 +61,9 @@ so far; follow them, and record new ones here when they are made.
   (`/<repo>` under it in a workspace). Branches are made with `--no-track`, so `raise` pushes with `-u`.
 - A worktree's port slot is git config `branch.<branch>.dialedslot`, shared by every worktree of the
   repository and dropped with the branch: no state file. Slots start at 0, the lowest free one is taken.
+- `delegate` runs only when the user asks, for cards with no blocker or file between them. Subagents
+  work in worktrees made by `worktree` and only commit; the lead moves cards, reads each diff, runs
+  `verify` and `raise`.
 - `tdd` uses the project's own test framework and never adds one unasked; config, docs and generated
   code skip test-first and are proved another way. It ends with the full `checks`, then `verify`.
 - `debug` reproduces before editing, tests one hypothesis at a time, adds the regression test through
