@@ -1,6 +1,7 @@
 ---
 name: using-dialed
 description: Use at the start of any session in a project that uses dialed, before picking up work, writing code, opening a PR or merging. Lists the dialed skills and the rules that hold in every step.
+user-invocable: false
 ---
 
 # Using dialed
@@ -25,5 +26,6 @@ matches the moment instead of improvising.
 |---|---|
 | `using-dialed` | Starting a session (this skill) |
 | `init` | Setting dialed up for a project; the user runs it. If `.claude/dialed.json` is missing, suggest `/dialed:init` |
+| `pick` | The user wants to start work or asks what's next |
 | `handoff` | The context passed the handoff point, the user asks to hand off, or a handoff note is waiting |
 | `merge` | The user says to merge a pull request, in any words |

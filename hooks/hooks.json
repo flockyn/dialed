@@ -1,5 +1,5 @@
 {
-  "description": "Hand off a long session at a clean point, point the next session to the note, and block a merge that is not pinned to the head commit that passed the checks",
+  "description": "Load the dialed rules at session start, hand off a long session at a clean point, point the next session to the note, and block a merge that is not pinned to the head commit that passed the checks",
   "hooks": {
     "PreToolUse": [
       {
@@ -17,6 +17,10 @@
       {
         "matcher": "startup|clear",
         "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/handoff-resume.sh\"", "timeout": 10 }]
+      },
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/using-dialed.sh\"", "timeout": 10 }]
       }
     ]
   }
