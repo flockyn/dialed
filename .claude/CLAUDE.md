@@ -44,6 +44,8 @@ so far; follow them, and record new ones here when they are made.
 - `gh` is checked only when a GitHub tracker is chosen. When it is missing or logged out, show the command
   for the user's OS and wait; never install software or log in for them. Commands must work on macOS,
   Linux and Windows (Claude Code runs Bash through Git Bash there).
+- `verify` runs the `checks` for real, holds the diff against the card's points, and checks the tree for
+  leftovers; only all three clean lets `raise` or "done" go on. Adapters gained "Read a card" for it.
 - `pick` resumes a card already in `doing` before offering new ones, skips blocked cards and says so,
   and never picks unasked. Its lists follow the owner label, except the review cap, which counts the
   whole team's `review` column.
