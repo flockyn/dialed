@@ -21,7 +21,7 @@ could not settle, one question at a time.
 | Setting | Where to look |
 |---|---|
 | Code host | `git remote get-url origin`: github.com → `github`, no remote → `none`; any other host is not supported yet, so say so |
-| Tracker | Ask, offering what the host suggests (a GitHub remote suggests `github-projects` or `github-issues`) and always `local` |
+| Tracker | Ask, offering what the host suggests (a GitHub remote suggests `github-projects` or `github-issues`, a GitLab remote `gitlab`) and always `local` |
 | Checks | `Makefile` check/test/lint targets, `package.json` scripts, `pubspec.yaml`, `go.mod`, `Cargo.toml`, the development docs; one command per repository |
 | Conventions | `CONTRIBUTING.md`, `docs/*conventions*`, `docs/*architecture*`, `docs/development.md`, `CLAUDE.md` |
 | Worktrees | Ask whether issue work happens in worktrees, the directory for them, and whether each needs its own port block |
@@ -35,6 +35,10 @@ Read the adapter for the chosen tracker and follow its **Setup** section:
 - `github-projects`: `${CLAUDE_PLUGIN_ROOT}/trackers/github-projects.md`
 - `github-issues`: `${CLAUDE_PLUGIN_ROOT}/trackers/github-issues.md`
 - `local`: `${CLAUDE_PLUGIN_ROOT}/trackers/local.md`
+
+Experimental, not yet tested against a real account. Before setting one up, say so and offer `local`:
+
+- `gitlab`: `${CLAUDE_PLUGIN_ROOT}/trackers/gitlab.md`
 
 For any other tracker, say it is not supported yet and offer `local`.
 
