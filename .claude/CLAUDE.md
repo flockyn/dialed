@@ -31,8 +31,10 @@ so far; follow them, and record new ones here when they are made.
 - Project settings live in `.claude/dialed.json`, written by `init`, shared with the team.
 - Tracker adapters live in `trackers/` and are read only when needed. Supported and tested against a
   sandbox: `github-projects`, `github-issues`, `local`. Code host: GitHub, or `none` without a remote.
-- GitLab, Linear and Jira come as **experimental** adapters in their own PR, marked so in `init`, until
+- GitLab, Linear and Jira come as **experimental** adapters, one PR each, marked so in `init`, until
   someone tests them against a real account. Bitbucket waits until a project needs it.
+- GitLab goes through `glab`, as a tracker only; GitLab as a code host waits for `raise` and `merge`.
+  Blockers are a `Blocked by #n` line in the description, since blocking links need GitLab Premium.
 - Test adapters against the private `flockyn/dialed-sandbox` repo and its board #1, never a real project.
   The sandbox belongs to an organization because fine-grained tokens cannot reach user-owned boards.
 - GitHub goes through `gh`, not the GitHub MCP server: no always-on cost, `--jq` returns only the fields
