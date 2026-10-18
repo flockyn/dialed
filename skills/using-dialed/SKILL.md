@@ -28,6 +28,7 @@ matches the moment instead of improvising.
 | `init` | Setting dialed up for a project; the user runs it. If `.claude/dialed.json` is missing, suggest `/dialed:init` |
 | `shape` | The user brings new work that is not on the tracker yet, or a card is too big for one pull request |
 | `pick` | The user wants to start work or asks what's next |
+| `delegate` | The user asks for subagents or for several cards to be worked in parallel |
 | `worktree` | A card was just picked, the user wants an isolated workspace, or a merged card's worktree should go |
 | `design` | A card's approach is not obvious (new module, data model, API shape, several repos); skip for small cards |
 | `plan` | A card was picked and its worktree is ready, before writing its code |
