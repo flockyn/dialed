@@ -16,9 +16,9 @@ is the user's; suggest `/dialed:init` when `.claude/dialed.json` is missing.
 - **Evidence before "done":** run the checks and report the real output, failures included.
 - **Few turns:** read all a step needs in one command; chain each edit with its check (`... && make check`).
   Load the next step's skill in the same turn as the current step's last command.
-  Test-first fits one command too when the fix is clear: add the test, run it red, apply the fix, run green.
-  Show each run's output unfiltered (`2>&1 | tail -20`), never grepped; edit in place with `perl -pi -e`,
-  not `sed -i`, which differs on macOS.
+  Test-first fits one command when the fix is clear, in this order, the fix only after the red run:
+  `<add test>; <checks> 2>&1 | tail -20; <apply fix> && <checks> 2>&1 | tail -20`. Never grep a run's
+  output; edit in place with `perl -pi -e`, not `sed -i`, which differs on macOS.
 - **Subagents only when asked.** Never name or copy from unrelated projects.
 - **The project's conventions win;** say so when they differ from a skill.
 
