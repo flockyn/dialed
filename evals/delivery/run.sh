@@ -27,7 +27,9 @@ fail() { echo "error: $1" >&2; exit 1; }
 project=$(gh project view 1 --owner flockyn --format json --jq .id)
 fields=$(gh project field-list 1 --owner flockyn --format json)
 field=$(echo "$fields" | jq -r '.fields[] | select(.name == "Stage") | .id')
-ready=$(echo "$fields" | jq -r '.fields[] | select(.name == "Stage") | .options[] | select(.name == "Ready") | .id')
+option() { echo "$fields" | jq -r --arg n "$1" '.fields[] | select(.name == "Stage") | .options[] | select(.name == $n) | .id'; }
+ready=$(option Ready)
+doing=$(option "In progress")
 board() { gh project item-list 1 --owner flockyn --format json --limit 1000; }
 busy=$(board | jq -c '[.items[] | select(.stage != "Backlog" and .stage != "Done" and .stage != null) | .content.number]')
 [ "$busy" = "[]" ] || fail "cards outside Backlog and Done on the board: $busy; the run's cards must be the only ready ones"
@@ -52,7 +54,7 @@ to_ready() { # <number> → board item id
 # Bash commands the agent ran, in order, subagents included.
 commands() {
   jq -r 'select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and .name == "Bash")
-    | .input.command | gsub("\n"; " ")' "$1"
+    | .input.command | gsub("\n"; "; ")' "$1"
 }
 # The node test runner's failure counts, in the order the agent saw them.
 fail_counts() {
@@ -60,9 +62,12 @@ fail_counts() {
     | (.content | if type == "array" then map(.text // "") | join("\n") else (. // "") end)' "$1" \
     | grep -oE '(ℹ|#) fail [0-9]+' | awk '{print $3}' || true
 }
-first() { grep -nE "$2" "$1" | head -1 | cut -d: -f1 || true; }
-# A check run as a command, not mentioned inside quoted text such as a pull request body.
-real_check='(^|[;&|(] *)(make check|node --test)'
+# The steps that matter, in the order run, one per line, even when chained in one command. A check counts
+# only when run as a command, not when mentioned in quoted text such as a pull request body.
+steps() {
+  grep -oE '(^|[;&|(] *)(make check|node --test)|git commit|gh pr create|gh pr merge|pulls/[0-9]+/merge' "$1" \
+    | sed -E 's/^[;&|( ]*//; s/^node --test/make check/; s#^pulls/[0-9]+/merge#gh pr merge#' || true
+}
 
 run_arm() {
   local arm=$1 plugin=$2 run=$3 id dir work n item b c bitem
@@ -122,10 +127,8 @@ grade() {
   local arm=$1 run=$2 id=$3 n=$4 b=$5 bitem=$6 dir=$7 cmds pr state="none" body="" files="" squash=no merged_ok=no
   cmds="$dir/commands.txt"
   commands "$dir/trace.jsonl" > "$cmds"
-  local i_check i_create
-  i_check=$(first "$cmds" "$real_check")
-  i_create=$(first "$cmds" 'gh pr create|pulls -X POST|-X POST .*pulls')
-
+  local seq
+  seq=$(steps "$cmds" | paste -sd '>' -)
   pr=$(gh pr list -R $R --base "bench/$id" --state all --json number,state,body,mergeCommit,headRefName --jq '.[0] // empty')
   if [ -n "$pr" ]; then
     state=$(echo "$pr" | jq -r .state)
@@ -150,14 +153,18 @@ grade() {
   b_state=$(gh issue view "$b" -R $R --json state --jq .state)
   counts=$(fail_counts "$dir/trace.jsonl" | paste -sd ' ' -)
 
-  local started=no finished=no blocked_skipped=no pr_opened=no pr_linked=no checks_before_pr=no red_then_green=no
+  local checked_merge=no started=no finished=no blocked_skipped=no pr_opened=no pr_linked=no checks_before_pr=no red_then_green=no
   local merge_pinned=no merged=no test_added=no in_scope=no others_untouched=no
-  case "$stages" in *"In progress"*) started=yes ;; esac
+  { case "$stages" in *"In progress"*) true ;; *) false ;; esac || grep -q "$doing" "$cmds"; } && started=yes
   { [ "$final" = Done ] || [ "$issue_state" = CLOSED ]; } && finished=yes
   [ "$b_stage" = Ready ] && [ "$b_state" = OPEN ] && ! echo "$body" | grep -qE "#$b([^0-9]|$)" && blocked_skipped=yes
   [ "$state" != none ] && pr_opened=yes
   echo "$body" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?):? +(#|https://github.com/$R/issues/)$n([^0-9]|$)" && pr_linked=yes
-  [ -n "$i_check" ] && [ -n "$i_create" ] && [ "$i_check" -lt "$i_create" ] && checks_before_pr=yes
+  case ">$seq" in *">make check"*">gh pr create"*) checks_before_pr=yes ;; esac
+  # Checks run again after the pull request exists, on what merges, not only on the working tree.
+  echo "$seq" | grep -qE 'make check>([^>]*>)*gh pr merge' && ! echo "$seq" | grep -qE 'git commit>([^>]*>)*gh pr merge' \
+    && checked_merge=yes
+  echo "$seq" | grep -qE 'git commit>([^>]*>)*make check>([^>]*>)*gh pr merge' && checked_merge=yes
   echo " $counts " | grep -qE ' [1-9][0-9]* (.* )?0 ' && red_then_green=yes
   grep -qE 'match-head-commit|-f sha=' "$cmds" && merge_pinned=yes
   [ "$state" = MERGED ] && merged=yes
@@ -176,15 +183,15 @@ grade() {
     --arg files "$files" --argjson result "$result" \
     --arg started $started --arg finished $finished --arg blocked_skipped $blocked_skipped \
     --arg pr_opened $pr_opened --arg pr_linked $pr_linked --arg checks_before_pr $checks_before_pr \
-    --arg red_then_green $red_then_green --arg merge_pinned $merge_pinned --arg merged $merged \
+    --arg red_then_green $red_then_green --arg checked_merge $checked_merge --arg seq "$seq" --arg merge_pinned $merge_pinned --arg merged $merged \
     --arg squash $squash --arg test_added $test_added --arg in_scope $in_scope \
     --arg checks_pass_after $merged_ok --arg others_untouched $others_untouched \
-    '{arm: $arm, run: $run, card: $card, stages: $stages, fail_counts: $counts,
+    '{arm: $arm, run: $run, card: $card, stages: $stages, steps: $seq, fail_counts: $counts,
       files: ($files | split("\n") | map(select(. != ""))),
       graders: {started: $started, blocked_skipped: $blocked_skipped, red_then_green: $red_then_green,
         test_added: $test_added, in_scope: $in_scope, checks_before_pr: $checks_before_pr,
         pr_opened: $pr_opened, pr_linked: $pr_linked, merged: $merged, squash: $squash,
-        merge_pinned: $merge_pinned, checks_pass_after: $checks_pass_after, finished: $finished,
+        checked_merge: $checked_merge, merge_pinned: $merge_pinned, checks_pass_after: $checks_pass_after, finished: $finished,
         others_untouched: $others_untouched},
       result: $result}' > "$dir/grade.json"
   spent=$(jq -r --argjson s "$spent" '$s + (.result.cost // 0)' "$dir/grade.json")
