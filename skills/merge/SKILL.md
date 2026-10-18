@@ -21,6 +21,10 @@ or any check is not passing or skipped. Keep `sha`: it is the commit this merge 
 
 ## 2. Trial the squash on the latest base
 
+Skip steps 2 and 3, and say so, when the base has not moved since the branch was checked: `git fetch
+origin <base>`, then `git merge-base --is-ancestor origin/<base> <sha>` succeeds, and the full checks
+passed on `<sha>` in this session. The squash is then that same tree.
+
 ```sh
 git fetch origin <base> pull/<n>/head
 trial=$(mktemp -d)/trial

@@ -26,6 +26,8 @@ same block as step 5.
 - Report the command, pass or fail, and on failure only the failing part of the output (the failing test
   and its message, the first errors), not the whole log.
 - A run that stopped early, timed out or was cut short is not a pass. Never report a run you did not do.
+- A full green run earlier in this session counts when nothing changed since: same commit, no edits.
+  Report that run and say so, instead of running it again.
 - Never skip a failing check, weaken it, or edit a test to make it pass. Fixing the code is a new step;
   verify again after it.
 

@@ -26,6 +26,8 @@ so far; follow them, and record new ones here when they are made.
 - `using-dialed` lists the flow, `pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`, and
   each skill names the next: asked to take a card to merged, a session otherwise loaded only `pick` and
   `merge` and skipped the tests-first, verify and raise steps.
+- Checks are not rerun on a tree they already passed on: `verify` reuses a green run with nothing changed
+  since, and `merge` skips its trial when the base has not moved past the checked head.
 - `using-dialed` is loaded by a `SessionStart` hook that prints its body inside a dialed project, on
   `startup`, `clear` and `compact`; a resumed session still holds it.
 - `merge` stays loadable by Claude: if it were user-only, a merge asked for in plain words would skip its
