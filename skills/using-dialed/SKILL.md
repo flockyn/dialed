@@ -32,3 +32,4 @@ matches the moment instead of improvising.
 | `handoff` | The context passed the handoff point, the user asks to hand off, or a handoff note is waiting |
 | `raise` | The card's work is done and verified, or the user asks to open a pull request |
 | `merge` | The user says to merge a pull request, in any words |
+| `sync` | The base moved or a merge stopped on a conflict, or the board looks out of step with the PRs |

@@ -105,5 +105,5 @@ git merge-tree --write-tree <base> <branch>
 git rev-parse '<base>^{tree}'
 ```
 
-The two first lines match: the branch's work is on the base. A branch with commits but not merged counts
-as an open PR.
+When the first line of `merge-tree` equals the base's tree, the branch's work is on the base. A branch with
+commits that is not merged counts as an open PR.
