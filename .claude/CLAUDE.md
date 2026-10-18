@@ -23,6 +23,9 @@ so far; follow them, and record new ones here when they are made.
 
 - `using-dialed` is Claude-only (`user-invocable: false` once it is loaded by a hook).
 - `init` is user-only (`disable-model-invocation: true`).
+- `using-dialed` lists the flow, `pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`, and
+  each skill names the next: asked to take a card to merged, a session otherwise loaded only `pick` and
+  `merge` and skipped the tests-first, verify and raise steps.
 - `using-dialed` is loaded by a `SessionStart` hook that prints its body inside a dialed project, on
   `startup`, `clear` and `compact`; a resumed session still holds it.
 - `merge` stays loadable by Claude: if it were user-only, a merge asked for in plain words would skip its

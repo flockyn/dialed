@@ -65,7 +65,8 @@ body linking the others, with `gh pr edit <n> --body-file "$body"`.
 
 ## 6. Report and stop
 
-Give the PR URL(s) and the card's new state. Merging waits for the user (the `merge` skill).
+Give the PR URL(s) and the card's new state. Merging waits for the user: when they already said to
+merge once it is verified, go on with `merge`; otherwise stop here.
 
 ## Without a code host
 

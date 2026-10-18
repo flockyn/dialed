@@ -43,3 +43,4 @@ Wait for the user's choice; "the next one" means the top card. Never pick for th
 1. Move the card to `doing` with the adapter.
 2. Confirm by reading the card itself, since lists lag behind a move. If it did not move, say so and stop.
 3. Use the `worktree` skill to make the card's workspace.
+4. When the user asked for more than starting it, go on with `plan`, then build with `tdd`.

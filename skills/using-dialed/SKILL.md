@@ -20,6 +20,18 @@ matches the moment instead of improvising.
 - **Keep each project self-contained.** Never name or copy from unrelated projects in code, commits or PRs.
 - **The project's own conventions win.** When its docs and a dialed skill disagree, follow the project and say so.
 
+## The flow
+
+A card goes through these steps in order, each with its skill loaded, also when the user asks for the
+whole way at once ("take the next card to merged"):
+
+`pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`
+
+- `design` comes before `plan` when the approach is open; `debug` takes over when something fails.
+- `merge` only when the user said so, now or up front. `review` when asked.
+- Never skip a step because the change looks small. A step that does not apply (no worktrees set up,
+  no code host) is skipped by its own skill, which says so.
+
 ## Skills
 
 | Skill | Use when |

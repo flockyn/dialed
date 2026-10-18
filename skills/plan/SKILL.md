@@ -44,3 +44,5 @@ Stop and use `shape` to split the card when:
 - As a card comment with the adapter only when the user asks.
 - Never commit a plan file.
 - When the plan changes while coding, say so and update it.
+
+Then build it one step at a time with `tdd`.
