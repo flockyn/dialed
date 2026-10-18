@@ -10,7 +10,7 @@ description: Choose the next tracker card and start it - resume work already in 
 - Read `.claude/dialed.json` at the settings root, and `ownerLabel` from `.claude/dialed.local.json` when
   it exists. If `dialed.json` is missing, suggest `/dialed:init` and stop.
 - Read the adapter for `tracker.type` at `${CLAUDE_PLUGIN_ROOT}/trackers/<type>.md` and use only its
-  Operations. Every list below is filtered by the owner label when one is set.
+  Operations. Every list below except the review cap's is filtered by the owner label when one is set.
 
 ## 2. Resume first
 
@@ -18,8 +18,8 @@ If a card is already in `doing`, show it and offer to continue it before picking
 
 ## 3. Respect the review cap
 
-When `reviewCap` is set and the cards in `review` are at or above it, stop: list them and suggest
-reviewing those first.
+When `reviewCap` is set and the whole team's cards in `review` are at or above it, stop: list them and
+suggest reviewing those first.
 
 ## 4. Find the candidates
 

@@ -23,6 +23,8 @@ so far; follow them, and record new ones here when they are made.
 
 - `using-dialed` is Claude-only (`user-invocable: false` once it is loaded by a hook).
 - `init` is user-only (`disable-model-invocation: true`).
+- `using-dialed` is loaded by a `SessionStart` hook that prints its body inside a dialed project, on
+  `startup`, `clear` and `compact`; a resumed session still holds it.
 - `merge` stays loadable by Claude: if it were user-only, a merge asked for in plain words would skip its
   checklist. The guard is a hook that blocks `gh pr merge` without `--match-head-commit <sha>`.
 - `merge` first squashes the pull request onto the latest base in a throwaway worktree and runs the full
@@ -42,6 +44,9 @@ so far; follow them, and record new ones here when they are made.
 - `gh` is checked only when a GitHub tracker is chosen. When it is missing or logged out, show the command
   for the user's OS and wait; never install software or log in for them. Commands must work on macOS,
   Linux and Windows (Claude Code runs Bash through Git Bash there).
+- `pick` resumes a card already in `doing` before offering new ones, skips blocked cards and says so,
+  and never picks unasked. Its lists follow the owner label, except the review cap, which counts the
+  whole team's `review` column.
 - `handoff` is `auto`, a token count, or `off`. A `PostToolUse` hook reads the real usage from the
   transcript, since Claude cannot measure its own context, and says once per session when it passes.
 - `auto` is 85% of the model's window, not a `PreCompact` hook: a local session compacts only after the
