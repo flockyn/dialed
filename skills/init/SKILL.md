@@ -36,6 +36,10 @@ Read the adapter for the chosen tracker and follow its **Setup** section:
 - `github-issues`: `${CLAUDE_PLUGIN_ROOT}/trackers/github-issues.md`
 - `local`: `${CLAUDE_PLUGIN_ROOT}/trackers/local.md`
 
+Experimental, not yet tested against a real account. Before setting one up, say so and offer `local`:
+
+- `jira`: `${CLAUDE_PLUGIN_ROOT}/trackers/jira.md`
+
 For any other tracker, say it is not supported yet and offer `local`.
 
 Every adapter maps the tracker's own columns to the five dialed states: `backlog`, `ready`, `doing`,
