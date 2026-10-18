@@ -1,0 +1,76 @@
+# Tracker: GitHub Projects
+
+Cards are issues on a GitHub Project (v2) board; the board's single-select status field holds the state.
+
+## Setup
+
+1. Check `gh`, including the `project` scope, as `${CLAUDE_PLUGIN_ROOT}/tools/gh.md` says. Stop until it passes.
+2. Find the board: `gh project list --owner <owner> --format json`, and confirm the number with the user.
+3. Get its id: `gh project view <number> --owner <owner> --format json --jq .id`.
+4. List its fields: `gh project field-list <number> --owner <owner> --format json`. Take the status field
+   (usually `Status`) and map its options to the five dialed states with the user. Options left unmapped
+   stay out of the workflow.
+5. Ask whether a single-select field orders the work (such as `Priority`); its option order is the ranking.
+
+Settings in `tracker`:
+
+```json
+{
+  "type": "github-projects",
+  "owner": "octo",
+  "number": 3,
+  "projectId": "PVT_...",
+  "statusField": "Status",
+  "statusFieldId": "PVTSSF_...",
+  "states": {
+    "backlog": { "name": "Backlog", "optionId": "f75ad846" },
+    "ready": { "name": "Ready", "optionId": "61e4505c" },
+    "doing": { "name": "In progress", "optionId": "47fc9ee4" },
+    "review": { "name": "In review", "optionId": "98236657" },
+    "done": { "name": "Done", "optionId": "df73e18b" }
+  },
+  "priorityField": "Priority"
+}
+```
+
+## Operations
+
+**List cards in a state.** `item-list` returns only 30 items unless told otherwise:
+
+```sh
+gh project item-list <number> --owner <owner> --format json --limit 1000
+```
+
+Every field appears under its lowercased name, so a status field named `Stage` is read as `stage`. Keep
+items whose status field equals the state's `name`, and whose `labels` include the owner label when one
+is set. Each item carries `id` (the item id), `content.number`, `content.repository`, `content.url`,
+`labels` and `linked pull requests`.
+
+**Move a card.**
+
+```sh
+gh project item-edit --id <item id> --project-id <projectId> \
+  --field-id <statusFieldId> --single-select-option-id <optionId of the target state>
+```
+
+**Create a card.** Create the issue, add it to the board, then move it to `backlog`:
+
+```sh
+gh issue create -R <owner/repo> --title "<title>" --body "<body>" --label "<owner label>"
+gh project item-add <number> --owner <owner> --url <issue url> --format json --jq .id
+```
+
+**Read a card's blockers.** A card is unblocked when every blocker is closed:
+
+```sh
+gh api repos/<owner/repo>/issues/<n>/dependencies/blocked_by --jq '.[] | {number, state, html_url}'
+```
+
+**Mark a card as blocked by another.** The API takes the blocker's numeric issue id, not its number:
+
+```sh
+id=$(gh api repos/<owner/repo>/issues/<blocker n> --jq .id)
+gh api -X POST repos/<owner/repo>/issues/<n>/dependencies/blocked_by -F issue_id=$id
+```
+
+**Comment on a card.** `gh issue comment <n> -R <owner/repo> --body "<text>"`
