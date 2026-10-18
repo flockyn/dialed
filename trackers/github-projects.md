@@ -68,6 +68,8 @@ gh issue create -R <owner/repo> --title "<title>" --body "<body>" --label "<owne
 gh project item-add <number> --owner <owner> --url <issue url> --format json --jq .id
 ```
 
+**Read a card.** `gh issue view <n> -R <owner/repo> --json number,title,body,labels,state`
+
 **Read a card's blockers.** A card is unblocked when every blocker is closed:
 
 ```sh

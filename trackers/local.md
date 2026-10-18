@@ -48,6 +48,7 @@ One list item per card, with optional details indented below it:
 - **Move a card:** cut the item, with its indented details, from one section and paste it at the end of
   the target section.
 - **Create a card:** add it at the end of `## Backlog` with the next id.
+- **Read a card:** its list item and the details indented below it.
 - **Read a card's blockers:** a card is unblocked when every id in its `depends:` is under `## Done`.
 - **Mark a card as blocked by another:** add the id to its `depends:`.
 - **Comment on a card:** add an indented line under it, starting with the date.

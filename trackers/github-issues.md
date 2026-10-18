@@ -65,6 +65,8 @@ gh issue create -R <owner/repo> --title "<title>" --body "<body>" \
   --label "<backlog label>" --label "<owner label>"
 ```
 
+**Read a card.** `gh issue view <n> -R <owner/repo> --json number,title,body,labels,state`
+
 **Read a card's blockers.** A card is unblocked when every blocker is closed:
 
 ```sh

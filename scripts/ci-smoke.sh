@@ -50,6 +50,10 @@ gh issue edit "$b" -R $R --remove-label "status: backlog" --add-label "status: r
 gh issue view "$b" -R $R --json labels --jq '[.labels[].name]' | grep -q '"status: ready"' || fail "move to ready not applied"
 echo "#$b moved to ready"
 
+[ "$(gh issue view "$b" -R $R --json number,title,body,labels,state --jq .body)" = "Smoke test card" ] \
+  || fail "reading #$b did not return its body"
+echo "#$b read with its body"
+
 # Lists lag behind edits, so poll the list command until it shows the card.
 for _ in $(seq 1 10); do
   gh issue list -R $R --state open --label "status: ready" --limit 1000 --json number --jq '.[].number' | grep -qx "$b" && break
