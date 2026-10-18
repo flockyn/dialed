@@ -68,9 +68,9 @@ so far; follow them, and record new ones here when they are made.
 - One workflow; jobs that do not apply are skipped with `if:`, never held by a workflow `paths:` filter
   or an approval, so the PR still goes green.
 - `validate` on every PR. `smoke` on Ubuntu when a PR touches `trackers/`, `tools/`, `skills/init/`,
-  `hooks/`, `scripts/` or `.github/`, and on Ubuntu, Windows and macOS by hand or on a PR labelled `smoke`. `e2e`
-  only by hand or on a PR labelled `e2e`, since it costs API credit. Remove a label once its run passes.
-  Both run their checks from `scripts/`.
+  `hooks/`, `scripts/` or `.github/`, and on Ubuntu, Windows and macOS by hand or on a PR labelled
+  `smoke`. `e2e` only by hand or on a PR labelled `e2e`, since it costs API credit. Remove a label once
+  its run passes. Both run their checks from `scripts/`.
 - `e2e` runs the Claude Code CLI directly and authenticates by workload identity federation: the job
   writes GitHub's identity token to `ANTHROPIC_IDENTITY_TOKEN_FILE`, refreshes it every 4 minutes, and the
   CLI exchanges it. Not `anthropics/claude-code-action`: promotional credit does not cover the action.
