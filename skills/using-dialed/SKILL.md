@@ -31,6 +31,8 @@ matches the moment instead of improvising.
 | `worktree` | A card was just picked, the user wants an isolated workspace, or a merged card's worktree should go |
 | `design` | A card's approach is not obvious (new module, data model, API shape, several repos); skip for small cards |
 | `plan` | A card was picked and its worktree is ready, before writing its code |
+| `tdd` | Writing or changing code with behaviour to test, or adding a bug's regression test |
+| `debug` | A test, check, build or command fails, or the code behaves differently than expected |
 | `verify` | Before calling a card done or opening a pull request, or when the user asks if the work is finished |
 | `review` | The user asks for a review, or `pick` stopped at the review cap |
 | `handoff` | The context passed the handoff point, the user asks to hand off, or a handoff note is waiting |
