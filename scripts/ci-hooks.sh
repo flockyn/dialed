@@ -70,4 +70,17 @@ expect "note waiting" "$(echo "{\"cwd\":\"$work/r/deep/er\"}" | bash "$root/hook
   "dialed.handoff.md"
 echo "::endgroup::"
 
+echo "::group::using-dialed"
+mkdir -p "$work/u/.claude" "$work/u/deep/er" "$work/outside"
+echo '{}' > "$work/u/.claude/dialed.json"
+rules="Merge only when the user says so."
+expect "inside a project" "$(echo "{\"cwd\":\"$work/u\"}" | bash "$root/hooks/using-dialed.sh")" "$rules"
+out=$(echo "{\"cwd\":\"$work/u/deep/er\"}" | bash "$root/hooks/using-dialed.sh")
+expect "from a subdirectory" "$out" "$rules"
+[ "$(printf '%s\n' "$out" | head -1)" = "# Using dialed" ] || fail "the output does not start at the skill's heading"
+printf '%s' "$out" | grep -qE '^(---|name:|description:|user-invocable:)' && fail "the output holds frontmatter"
+echo "ok: no frontmatter"
+expect "outside a project" "$(echo "{\"cwd\":\"$work/outside\"}" | bash "$root/hooks/using-dialed.sh")" ""
+echo "::endgroup::"
+
 echo "hook checks passed"

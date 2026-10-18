@@ -1,6 +1,7 @@
 ---
 name: using-dialed
 description: Use at the start of any session in a project that uses dialed, before picking up work, writing code, opening a PR or merging. Lists the dialed skills and the rules that hold in every step.
+user-invocable: false
 ---
 
 # Using dialed
