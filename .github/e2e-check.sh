@@ -7,8 +7,11 @@ title="e2e $GITHUB_RUN_ID"
 
 fail() { echo "::error::$1"; exit 1; }
 
-# Closes the card the run created, even after a failure.
+# Removes the run's card from the board and closes its issue, even after a failure.
 cleanup() {
+  for id in $(gh project item-list 1 --owner flockyn --format json --limit 1000 --jq ".items[] | select(.content.title == \"$title\") | .id"); do
+    gh project item-delete 1 --owner flockyn --id "$id" >/dev/null || true
+  done
   for n in $(gh issue list -R $R --state open --limit 1000 --json number,title --jq ".[] | select(.title == \"$title\") | .number"); do
     gh issue close "$n" -R $R --comment "e2e cleanup" >/dev/null || true
   done

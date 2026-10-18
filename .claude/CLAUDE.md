@@ -62,10 +62,10 @@ so far; follow them, and record new ones here when they are made.
 - `validate` on every PR. `smoke` on Ubuntu, Windows and macOS when a PR touches `trackers/`, `tools/`,
   `skills/init/` or `.github/`. `e2e` only by hand or on a PR labelled `e2e`, since it costs API credit;
   remove the label once it passes.
-- `e2e` runs the Claude Code CLI with an API key from the `e2e` environment. Promotional credit covers
-  that, but not `anthropics/claude-code-action` nor a federated service account; the federation rule is
-  kept for when regular credit exists. GitHub's OIDC subject includes ids:
-  `repo:flockyn@147940323/dialed@1423793316:environment:e2e`.
+- `e2e` runs the Claude Code CLI directly and authenticates by workload identity federation: the job
+  writes GitHub's identity token to `ANTHROPIC_IDENTITY_TOKEN_FILE`, refreshes it every 4 minutes, and the
+  CLI exchanges it. Not `anthropics/claude-code-action`: promotional credit does not cover the action.
+  GitHub's OIDC subject includes ids: `repo:flockyn@147940323/dialed@1423793316:environment:e2e`.
 - `SANDBOX_TOKEN` is a fine-grained token with Issues and organization Projects access to the sandbox only.
 - GitHub lists lag behind edits; scripts confirm a change by reading the single issue or board item.
 - The CI token and local `gh` share one hourly API quota: watch runs with slow REST polling, not
