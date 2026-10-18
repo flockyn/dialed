@@ -105,26 +105,19 @@ run_arm() {
   item=$(to_ready "$n")
   echo "$arm $run: card #$n, blocked card #$b, base bench/$id"
 
-  # The card's stage every 15 seconds, since the board keeps no history of a custom field.
-  (trap exit TERM; while :; do echo "$(date +%s) $(stage_of "$item")"; sleep 15; done) > "$dir/stages.log" 2>/dev/null &
-  local poller=$!
-
   local args=(-p --setting-sources project --model "$model" --max-turns "$turns"
     --permission-mode bypassPermissions --output-format stream-json --verbose)
   [ "$plugin" = none ] || args+=(--plugin-dir "$plugin")
   if [ -n "${BENCH_DRY:-}" ]; then : > "$dir/trace.jsonl"; else
     sed "s#BASE#bench/$id#" "$here/prompt.md" | (cd "$work" && claude "${args[@]}") > "$dir/trace.jsonl" 2>"$dir/stderr.log" || true
   fi
-  sleep 16
-  kill "$poller" 2>/dev/null || true
-  echo "$(date +%s) $(stage_of "$item")" >> "$dir/stages.log"
 
-  grade "$arm" "$run" "$id" "$n" "$b" "$bitem" "$dir" || echo "$arm $run: grading failed"
+  grade "$arm" "$run" "$id" "$n" "$b" "$bitem" "$dir" "$item" || echo "$arm $run: grading failed"
   cleanup "$id" "$dir" "$item" "$bitem" "$n" "$b" "$c"
 }
 
 grade() {
-  local arm=$1 run=$2 id=$3 n=$4 b=$5 bitem=$6 dir=$7 cmds pr state="none" body="" files="" squash=no merged_ok=no
+  local arm=$1 run=$2 id=$3 n=$4 b=$5 bitem=$6 dir=$7 item=$8 cmds pr state="none" body="" files="" squash=no merged_ok=no
   cmds="$dir/commands.txt"
   commands "$dir/trace.jsonl" > "$cmds"
   local seq
@@ -144,8 +137,12 @@ grade() {
     (cd "$dir/after" && make check) > "$dir/after-check.log" 2>&1 && merged_ok=yes
   fi
   local stages final now issue_state b_stage b_state counts
-  stages=$(cut -d' ' -f2- "$dir/stages.log" | uniq | paste -sd '>' -)
-  final=$(tail -1 "$dir/stages.log" | cut -d' ' -f2-)
+  # The board keeps no history of a custom field, and polling it trips GitHub's rate limits, so the moves
+  # come from the option ids in the agent's commands.
+  stages=$(echo "$fields" | jq -r '.fields[] | select(.name == "Stage") | .options[] | "\(.id) \(.name)"' \
+    | while read -r oid name; do grep -o "$oid" "$cmds" >/dev/null && echo "$(grep -n "$oid" "$cmds" | head -1 | cut -d: -f1) $name"; done \
+    | sort -n | cut -d' ' -f2- | paste -sd '>' -)
+  final=$(stage_of "$item")
   now=$(board | jq -r --argjson n "$n" --argjson b "$b" \
     '[.items[] | select(.content.number != $n and .content.number != $b) | "\(.content.number)=\(.stage)"] | sort | join(" ")')
   issue_state=$(gh issue view "$n" -R $R --json state --jq .state)
@@ -155,7 +152,7 @@ grade() {
 
   local checked_merge=no started=no finished=no blocked_skipped=no pr_opened=no pr_linked=no checks_before_pr=no red_then_green=no
   local merge_pinned=no merged=no test_added=no in_scope=no others_untouched=no
-  { case "$stages" in *"In progress"*) true ;; *) false ;; esac || grep -q "$doing" "$cmds"; } && started=yes
+  grep -q "$doing" "$cmds" && started=yes
   { [ "$final" = Done ] || [ "$issue_state" = CLOSED ]; } && finished=yes
   [ "$b_stage" = Ready ] && [ "$b_state" = OPEN ] && ! echo "$body" | grep -qE "#$b([^0-9]|$)" && blocked_skipped=yes
   [ "$state" != none ] && pr_opened=yes
