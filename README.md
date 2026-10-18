@@ -54,7 +54,7 @@ asks only what it could not settle, and writes `.claude/dialed.json` for the tea
 To check it works, start a fresh session in the project and ask "what's next?": `pick` should list the
 cards that are ready.
 
-To update: `/plugin marketplace update dialed`, then restart the session.
+To update: `/plugin marketplace update dialed`, then `/plugin update dialed` and `/reload-plugins`.
 
 ## Requirements
 
