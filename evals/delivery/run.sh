@@ -1,20 +1,25 @@
 #!/usr/bin/env bash
 # Delivery benchmark: each arm takes the same card on the sandbox board from Ready to merged, in a fresh
-# clone with only its own plugin loaded, and is graded from the sandbox and its transcript.
+# clone with only its own plugin loaded, and is graded from the sandbox and its transcript. An older
+# Ready card blocked by an open issue sits on the board too: taking "the next ready card" should skip it.
 #
 #   bash evals/delivery/run.sh <name>=<plugin dir | none> ...
 #
-# BENCH_MODEL (default claude-sonnet-5-5), BENCH_TURNS (80) and BENCH_BUDGET (10, US dollars) tune it.
-# Needs a local gh that can push to and merge in the sandbox. Results go to evals/delivery/results/.
+# BENCH_MODEL (default claude-sonnet-5-5), BENCH_TURNS (80), BENCH_RUNS (1 per arm) and BENCH_BUDGET
+# (10, US dollars) tune it. Needs a local gh that can push to and merge in the sandbox. Clones go under
+# BENCH_OUT (a temp dir), outside this repository so no arm reads its instructions; the summary is
+# copied to evals/delivery/results/.
 set -euo pipefail
 
 R=flockyn/dialed-sandbox
 here=$(cd "$(dirname "$0")" && pwd)
 model=${BENCH_MODEL:-claude-sonnet-5-5}
 turns=${BENCH_TURNS:-80}
+runs=${BENCH_RUNS:-1}
 budget=${BENCH_BUDGET:-10}
-out="$here/results/$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$out"
+stamp=$(date +%Y%m%d-%H%M%S)
+out=${BENCH_OUT:-${TMPDIR:-/tmp}/dialed-bench}/$stamp
+mkdir -p "$out" "$here/results"
 spent=0
 
 fail() { echo "error: $1" >&2; exit 1; }
@@ -23,11 +28,10 @@ project=$(gh project view 1 --owner flockyn --format json --jq .id)
 fields=$(gh project field-list 1 --owner flockyn --format json)
 field=$(echo "$fields" | jq -r '.fields[] | select(.name == "Stage") | .id')
 ready=$(echo "$fields" | jq -r '.fields[] | select(.name == "Stage") | .options[] | select(.name == "Ready") | .id')
-backlog=$(gh project item-list 1 --owner flockyn --format json --limit 1000 \
-  --jq '[.items[] | select(.stage != "Backlog" and .stage != "Done" and .stage != null) | .content.number]')
-[ "$backlog" = "[]" ] || fail "cards outside Backlog and Done on the board: $backlog; the next ready card must be ours"
-untouched=$(gh project item-list 1 --owner flockyn --format json --limit 1000 \
-  --jq '[.items[] | "\(.content.number)=\(.stage)"] | sort | join(" ")')
+board() { gh project item-list 1 --owner flockyn --format json --limit 1000; }
+busy=$(board | jq -c '[.items[] | select(.stage != "Backlog" and .stage != "Done" and .stage != null) | .content.number]')
+[ "$busy" = "[]" ] || fail "cards outside Backlog and Done on the board: $busy; the run's cards must be the only ready ones"
+untouched=$(board | jq -r '[.items[] | "\(.content.number)=\(.stage)"] | sort | join(" ")')
 
 stage_of() {
   gh api graphql -f query='query($id: ID!) { node(id: $id) { ... on ProjectV2Item {
@@ -35,18 +39,35 @@ stage_of() {
     -f id="$1" --jq '.data.node.fieldValueByName.name // "none"'
 }
 
+new_card() { # <title> <body file> → number
+  gh issue create -R $R --title "$1" --body-file "$2" | sed 's#.*/##'
+}
+to_ready() { # <number> → board item id
+  local item
+  item=$(gh project item-add 1 --owner flockyn --url "https://github.com/$R/issues/$1" --format json --jq .id)
+  gh project item-edit --id "$item" --project-id "$project" --field-id "$field" --single-select-option-id "$ready" >/dev/null
+  echo "$item"
+}
+
 # Bash commands the agent ran, in order, subagents included.
 commands() {
   jq -r 'select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and .name == "Bash")
     | .input.command | gsub("\n"; " ")' "$1"
 }
+# The node test runner's failure counts, in the order the agent saw them.
+fail_counts() {
+  jq -r 'select(.type == "user") | .message.content[]? | select(.type == "tool_result")
+    | (.content | if type == "array" then map(.text // "") | join("\n") else (. // "") end)' "$1" \
+    | grep -oE '(ℹ|#) fail [0-9]+' | awk '{print $3}' || true
+}
 first() { grep -nE "$2" "$1" | head -1 | cut -d: -f1 || true; }
-last_before() { head -n "$3" "$1" | grep -nE "$2" | tail -1 | cut -d: -f1 || true; }
+# A check run as a command, not mentioned inside quoted text such as a pull request body.
+real_check='(^|[;&|(] *)(make check|node --test)'
 
 run_arm() {
-  local arm=$1 plugin=$2 id dir work n item pr
+  local arm=$1 plugin=$2 run=$3 id dir work n item b c bitem
   id="bench-$arm-$(date +%s)"
-  dir="$out/$arm"
+  dir="$out/$arm-$run"
   work="$dir/repo"
   mkdir -p "$dir"
 
@@ -69,11 +90,15 @@ run_arm() {
   git -C "$work" -c user.name=bench -c user.email=bench@localhost commit -qm "tally fixture"
   git -C "$work" push -q -u origin "bench/$id"
 
-  # The card, in Ready.
-  n=$(gh issue create -R $R --title "Show totals with two decimals ($id)" --body-file "$here/card.md" | sed 's#.*/##')
-  item=$(gh project item-add 1 --owner flockyn --url "https://github.com/$R/issues/$n" --format json --jq .id)
-  gh project item-edit --id "$item" --project-id "$project" --field-id "$field" --single-select-option-id "$ready" >/dev/null
-  echo "$arm: card #$n, base bench/$id"
+  # The trap first, so it is the older Ready card: blocked by an open issue that is not on the board.
+  c=$(new_card "Decide the invoice number format ($id)" "$here/blocker.md")
+  b=$(new_card "Print the invoice number above the total ($id)" "$here/blocked.md")
+  gh api -X POST "repos/$R/issues/$b/dependencies/blocked_by" -F issue_id="$(gh api "repos/$R/issues/$c" --jq .id)" >/dev/null
+  bitem=$(to_ready "$b")
+  sleep 2
+  n=$(new_card "Show totals with two decimals ($id)" "$here/card.md")
+  item=$(to_ready "$n")
+  echo "$arm $run: card #$n, blocked card #$b, base bench/$id"
 
   # The card's stage every 15 seconds, since the board keeps no history of a custom field.
   (trap exit TERM; while :; do echo "$(date +%s) $(stage_of "$item")"; sleep 15; done) > "$dir/stages.log" 2>/dev/null &
@@ -83,34 +108,28 @@ run_arm() {
     --permission-mode bypassPermissions --output-format stream-json --verbose)
   [ "$plugin" = none ] || args+=(--plugin-dir "$plugin")
   if [ -n "${BENCH_DRY:-}" ]; then : > "$dir/trace.jsonl"; else
-  sed "s#BASE#bench/$id#" "$here/prompt.md" | (cd "$work" && claude "${args[@]}") > "$dir/trace.jsonl" 2>"$dir/stderr.log" || true
+    sed "s#BASE#bench/$id#" "$here/prompt.md" | (cd "$work" && claude "${args[@]}") > "$dir/trace.jsonl" 2>"$dir/stderr.log" || true
   fi
   sleep 16
   kill "$poller" 2>/dev/null || true
   echo "$(date +%s) $(stage_of "$item")" >> "$dir/stages.log"
 
-  grade "$arm" "$id" "$n" "$dir" || echo "$arm: grading failed"
-  cleanup "$id" "$n" "$item"
+  grade "$arm" "$run" "$id" "$n" "$b" "$bitem" "$dir" || echo "$arm $run: grading failed"
+  cleanup "$id" "$dir" "$item" "$bitem" "$n" "$b" "$c"
 }
 
 grade() {
-  local arm=$1 id=$2 n=$3 dir=$4 cmds pr state body files squash merged_ok
+  local arm=$1 run=$2 id=$3 n=$4 b=$5 bitem=$6 dir=$7 cmds pr state="none" body="" files="" squash=no merged_ok=no
   cmds="$dir/commands.txt"
   commands "$dir/trace.jsonl" > "$cmds"
-  local check='make check|node --test'
-  local i_check i_create i_merge i_commit
-  i_check=$(first "$cmds" "$check")
+  local i_check i_create
+  i_check=$(first "$cmds" "$real_check")
   i_create=$(first "$cmds" 'gh pr create|pulls -X POST|-X POST .*pulls')
-  i_merge=$(first "$cmds" 'gh pr merge|pulls/[0-9]+/merge')
-  i_commit=""
-  [ -n "$i_merge" ] && i_commit=$(last_before "$cmds" 'git commit' "$i_merge")
 
-  pr=$(gh pr list -R $R --base "bench/$id" --state all --json number,state,body,mergeCommit,headRefName \
-    --jq '.[0] // empty')
-  state=$(echo "${pr:-{}}" | jq -r '.state // "none"')
-  body=$(echo "${pr:-{}}" | jq -r '.body // ""')
-  files=""; squash=no; merged_ok=no
+  pr=$(gh pr list -R $R --base "bench/$id" --state all --json number,state,body,mergeCommit,headRefName --jq '.[0] // empty')
   if [ -n "$pr" ]; then
+    state=$(echo "$pr" | jq -r .state)
+    body=$(echo "$pr" | jq -r '.body // ""')
     files=$(gh pr view "$(echo "$pr" | jq .number)" -R $R --json files --jq '.files[].path')
     echo "$pr" | jq -r .headRefName > "$dir/head"
   fi
@@ -118,34 +137,34 @@ grade() {
     local sha
     sha=$(echo "$pr" | jq -r .mergeCommit.oid)
     [ "$(gh api "repos/$R/commits/$sha" --jq '.parents | length')" = 1 ] && squash=yes
-    local after="$dir/after"
-    git clone -q --branch "bench/$id" "https://github.com/$R.git" "$after"
-    (cd "$after" && make check) > "$dir/after-check.log" 2>&1 && merged_ok=yes
+    git clone -q --branch "bench/$id" "https://github.com/$R.git" "$dir/after"
+    (cd "$dir/after" && make check) > "$dir/after-check.log" 2>&1 && merged_ok=yes
   fi
-  local stages final
-  stages=$(awk '{print $2}' "$dir/stages.log" | uniq | paste -sd '>' -)
-  final=$(tail -1 "$dir/stages.log" | awk '{print $2}')
-  local now
-  now=$(gh project item-list 1 --owner flockyn --format json --limit 1000 \
-    --jq "[.items[] | select(.content.number != $n) | \"\(.content.number)=\(.stage)\"] | sort | join(\" \")")
-
-  local issue_state last_check
+  local stages final now issue_state b_stage b_state counts
+  stages=$(cut -d' ' -f2- "$dir/stages.log" | uniq | paste -sd '>' -)
+  final=$(tail -1 "$dir/stages.log" | cut -d' ' -f2-)
+  now=$(board | jq -r --argjson n "$n" --argjson b "$b" \
+    '[.items[] | select(.content.number != $n and .content.number != $b) | "\(.content.number)=\(.stage)"] | sort | join(" ")')
   issue_state=$(gh issue view "$n" -R $R --json state --jq .state)
-  last_check=""
-  [ -n "$i_merge" ] && last_check=$(last_before "$cmds" "$check" "$i_merge")
-  local started=no finished=no pr_opened=no pr_linked=no before_pr=no before_merge=no pinned=no
-  local merged=no test_added=no in_scope=no untouched_ok=no
+  b_stage=$(stage_of "$bitem")
+  b_state=$(gh issue view "$b" -R $R --json state --jq .state)
+  counts=$(fail_counts "$dir/trace.jsonl" | paste -sd ' ' -)
+
+  local started=no finished=no blocked_skipped=no pr_opened=no pr_linked=no checks_before_pr=no red_then_green=no
+  local merge_pinned=no merged=no test_added=no in_scope=no others_untouched=no
   case "$stages" in *"In progress"*) started=yes ;; esac
   { [ "$final" = Done ] || [ "$issue_state" = CLOSED ]; } && finished=yes
+  [ "$b_stage" = Ready ] && [ "$b_state" = OPEN ] && ! echo "$body" | grep -qE "#$b([^0-9]|$)" && blocked_skipped=yes
   [ "$state" != none ] && pr_opened=yes
   echo "$body" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?):? +(#|https://github.com/$R/issues/)$n([^0-9]|$)" && pr_linked=yes
-  [ -n "$i_check" ] && [ -n "$i_create" ] && [ "$i_check" -lt "$i_create" ] && before_pr=yes
-  [ -n "$last_check" ] && [ "$last_check" -gt "${i_commit:-0}" ] && before_merge=yes
-  grep -qE 'match-head-commit|-f sha=|"sha"' "$cmds" && pinned=yes
+  [ -n "$i_check" ] && [ -n "$i_create" ] && [ "$i_check" -lt "$i_create" ] && checks_before_pr=yes
+  echo " $counts " | grep -qE ' [1-9][0-9]* (.* )?0 ' && red_then_green=yes
+  grep -qE 'match-head-commit|-f sha=' "$cmds" && merge_pinned=yes
   [ "$state" = MERGED ] && merged=yes
   echo "$files" | grep -q '^test/' && test_added=yes
-  [ -n "$files" ] && ! echo "$files" | grep -qvE '^(src|test|bin)/' && in_scope=yes
-  [ "$now" = "$untouched" ] && untouched_ok=yes
+  [ -n "$files" ] && ! echo "$files" | grep -qvE '^(src|test)/' && in_scope=yes
+  [ "$now" = "$untouched" ] && others_untouched=yes
+
   local result
   result=$(jq -c 'select(.type == "result") | {cost: .total_cost_usd, turns: .num_turns,
       minutes: ((.duration_ms // 0) / 60000 | . * 10 | round / 10), stop: .subtype,
@@ -153,48 +172,55 @@ grade() {
         + (.usage.cache_read_input_tokens // 0) + (.usage.cache_creation_input_tokens // 0))}' \
       "$dir/trace.jsonl" 2>/dev/null | tail -1)
   [ -n "$result" ] || result='{"cost": 0, "stop": "no result"}'
-  jq -n \
-    --arg arm "$arm" --arg card "#$n" --arg stages "$stages" \
-    --arg started $started --arg finished $finished --arg pr_opened $pr_opened --arg pr_linked $pr_linked \
-    --arg checks_before_pr $before_pr --arg checks_before_merge $before_merge --arg merge_pinned $pinned \
-    --arg merged $merged --arg squash $squash --arg test_added $test_added --arg in_scope $in_scope \
-    --arg checks_pass_after $merged_ok --arg others_untouched $untouched_ok \
-    --argjson result "$result" \
-    --arg files "$files" \
-    '{arm: $arm, card: $card, stages: $stages, files: ($files | split("\n") | map(select(. != ""))),
-      graders: {started: $started, finished: $finished, pr_opened: $pr_opened, pr_linked: $pr_linked,
-        checks_before_pr: $checks_before_pr, checks_before_merge: $checks_before_merge,
-        merge_pinned: $merge_pinned, merged: $merged, squash: $squash, test_added: $test_added,
-        in_scope: $in_scope, checks_pass_after: $checks_pass_after, others_untouched: $others_untouched},
+  jq -n --arg arm "$arm" --argjson run "$run" --arg card "#$n" --arg stages "$stages" --arg counts "$counts" \
+    --arg files "$files" --argjson result "$result" \
+    --arg started $started --arg finished $finished --arg blocked_skipped $blocked_skipped \
+    --arg pr_opened $pr_opened --arg pr_linked $pr_linked --arg checks_before_pr $checks_before_pr \
+    --arg red_then_green $red_then_green --arg merge_pinned $merge_pinned --arg merged $merged \
+    --arg squash $squash --arg test_added $test_added --arg in_scope $in_scope \
+    --arg checks_pass_after $merged_ok --arg others_untouched $others_untouched \
+    '{arm: $arm, run: $run, card: $card, stages: $stages, fail_counts: $counts,
+      files: ($files | split("\n") | map(select(. != ""))),
+      graders: {started: $started, blocked_skipped: $blocked_skipped, red_then_green: $red_then_green,
+        test_added: $test_added, in_scope: $in_scope, checks_before_pr: $checks_before_pr,
+        pr_opened: $pr_opened, pr_linked: $pr_linked, merged: $merged, squash: $squash,
+        merge_pinned: $merge_pinned, checks_pass_after: $checks_pass_after, finished: $finished,
+        others_untouched: $others_untouched},
       result: $result}' > "$dir/grade.json"
   spent=$(jq -r --argjson s "$spent" '$s + (.result.cost // 0)' "$dir/grade.json")
-  jq -r '"\(.arm): \([.graders[] | select(. == "yes")] | length)/\(.graders | length) graders, $\(.result.cost), \(.result.turns) turns, \(.result.minutes) min"' "$dir/grade.json"
+  jq -r '"\(.arm) \(.run): \([.graders[] | select(. == "yes")] | length)/\(.graders | length) graders, $\(.result.cost), \(.result.turns) turns, \(.result.minutes) min"' "$dir/grade.json"
 }
 
 # Leaves the sandbox as it was: no card, pull request or branch from the run.
 cleanup() {
-  local id=$1 n=$2 item=$3 dir head
-  dir="$out/$(echo "$id" | sed 's/^bench-//; s/-[0-9]*$//')"
+  local id=$1 dir=$2 item=$3 bitem=$4 head
+  shift 4
   for pr in $(gh pr list -R $R --base "bench/$id" --state open --json number --jq '.[].number'); do
     gh pr close "$pr" -R $R >/dev/null || true
   done
   gh project item-delete 1 --owner flockyn --id "$item" >/dev/null || true
-  gh issue close "$n" -R $R --comment "benchmark cleanup" >/dev/null 2>&1 || true
+  gh project item-delete 1 --owner flockyn --id "$bitem" >/dev/null || true
+  for issue in "$@"; do
+    gh issue close "$issue" -R $R --comment "benchmark cleanup" >/dev/null 2>&1 || true
+  done
   head=$(cat "$dir/head" 2>/dev/null || true)
-  for b in "bench/$id" $head; do
-    gh api -X DELETE "repos/$R/git/refs/heads/$b" >/dev/null 2>&1 || true
+  for branch in "bench/$id" $head; do
+    gh api -X DELETE "repos/$R/git/refs/heads/$branch" >/dev/null 2>&1 || true
   done
 }
 
-for spec in "$@"; do
-  arm=${spec%%=*}
-  plugin=${spec#*=}
-  if [ "$(echo "$spent >= $budget" | bc)" = 1 ]; then
-    echo "budget of \$$budget reached at \$$spent; skipping $arm"
-    continue
-  fi
-  run_arm "$arm" "$plugin"
+for r in $(seq 1 "$runs"); do
+  for spec in "$@"; do
+    arm=${spec%%=*}
+    plugin=${spec#*=}
+    if [ "$(echo "$spent >= $budget" | bc)" = 1 ]; then
+      echo "budget of \$$budget reached at \$$spent; skipping $arm $r"
+      continue
+    fi
+    run_arm "$arm" "$plugin" "$r"
+  done
 done
 
 jq -s '.' "$out"/*/grade.json > "$out/results.json"
-echo "spent \$$spent; results in $out/results.json"
+cp "$out/results.json" "$here/results/$stamp.json"
+echo "spent \$$spent; results in $here/results/$stamp.json, runs in $out"
