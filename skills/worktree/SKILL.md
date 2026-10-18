@@ -1,6 +1,6 @@
 ---
 name: worktree
-description: Create, list or remove the git worktree a card is worked in - a branch from the latest base, its own directory and, when set, its own port block. Use when a card was just picked, when the user wants an isolated workspace for a card, or when a merged or abandoned card's worktree should go.
+description: Make, list or remove a card's worktree, branch and port block. Use when a card is picked with worktrees set up, or a merged card's worktree should go.
 ---
 
 # Worktree

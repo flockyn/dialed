@@ -1,6 +1,6 @@
 ---
 name: sync
-description: Keep a card's branch and the tracker in step with reality - bring the branch up to date with its base (rebase or merge, conflicts resolved, verified, pushed safely), and move cards whose pull requests were opened, merged or closed. Use when the base moved, merge stopped on a conflict, a PR is behind, or the board looks stale.
+description: Bring a card's branch up to date with its base, and the board in step with its PRs. Use when the base moved, a merge hit a conflict, or the board looks stale.
 ---
 
 # Sync

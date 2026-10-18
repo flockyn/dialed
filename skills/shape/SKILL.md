@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Turn a rough idea or request into tracker cards - one mergeable slice each, with a goal and checkable points, blockers marked between them. Use when the user brings new work that is not on the tracker yet, or a card too big for one pull request.
+description: Turn an idea into tracker cards, one pull request each, with checkable points and blockers. Use for new work not on the tracker, or a card too big.
 ---
 
 # Shape

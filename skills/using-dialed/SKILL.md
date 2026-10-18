@@ -1,6 +1,6 @@
 ---
 name: using-dialed
-description: Use at the start of any session in a project that uses dialed, before picking up work, writing code, opening a PR or merging. Lists the dialed skills and the rules that hold in every step.
+description: The dialed rules and flow; a hook loads it at session start in a dialed project.
 user-invocable: false
 ---
 
@@ -29,28 +29,15 @@ whole way at once ("take the next card to merged"):
 
 - `design` comes before `plan` when the approach is open; `debug` takes over when something fails.
 - `merge` only when the user said so, now or up front. `review` when asked.
-- With `host: none` and the merge already allowed, skip `raise`: there is no pull request to open, and
-  `merge` moves the card to done.
+- With `host: none` and the merge already allowed, skip `raise` and `merge`: once `verify` passes and the
+  base has not moved (`git merge-base --is-ancestor <base> <branch>`), `git switch <base>`, `git merge
+  --squash <branch>`, move the card to done, and commit once with the card id. A moved base needs `merge`.
+- The project's settings and its tracker's Operations are below: never read them again.
 - Never skip a step because the change looks small. A step that does not apply (no worktrees set up,
   no code host) is skipped by its own skill, which says so.
 
 ## Skills
 
-| Skill | Use when |
-|---|---|
-| `using-dialed` | Starting a session (this skill) |
-| `init` | Setting dialed up for a project; the user runs it. If `.claude/dialed.json` is missing, suggest `/dialed:init` |
-| `shape` | The user brings new work that is not on the tracker yet, or a card is too big for one pull request |
-| `pick` | The user wants to start work or asks what's next |
-| `delegate` | The user asks for subagents or for several cards to be worked in parallel |
-| `worktree` | A card was just picked, the user wants an isolated workspace, or a merged card's worktree should go |
-| `design` | A card's approach is not obvious (new module, data model, API shape, several repos); skip for small cards |
-| `plan` | A card was picked and its worktree is ready, before writing its code |
-| `tdd` | Writing or changing code with behaviour to test, or adding a bug's regression test |
-| `debug` | A test, check, build or command fails, or the code behaves differently than expected |
-| `verify` | Before calling a card done or opening a pull request, or when the user asks if the work is finished |
-| `review` | The user asks for a review, or `pick` stopped at the review cap |
-| `handoff` | The context passed the handoff point, the user asks to hand off, or a handoff note is waiting |
-| `raise` | The card's work is done and verified, or the user asks to open a pull request |
-| `merge` | The user says to merge a pull request, in any words |
-| `sync` | The base moved or a merge stopped on a conflict, or the board looks out of step with the PRs |
+Each step has its own skill, and its description says when it applies: use the one that matches the
+moment instead of improvising. `init` is the user's; when `.claude/dialed.json` is missing, suggest
+`/dialed:init`.

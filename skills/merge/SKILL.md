@@ -1,6 +1,6 @@
 ---
 name: merge
-description: Merge a pull request safely once the user says to - squash it onto the latest base in a throwaway worktree, run the full checks there, then merge pinned to the head commit that passed. Use whenever a merge is asked for, in any words.
+description: Merge a pull request once the user says so: trial on the latest base, then merge pinned to the commit that passed. Use for any merge, in any words.
 ---
 
 # Merge

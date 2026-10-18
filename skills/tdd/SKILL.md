@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Build a card's behaviour change test-first - one failing test per point, the least code to pass it, then refactor with the tests green. Use when writing or changing code that has behaviour to test, and for the regression test of a bug fix.
+description: Build a card test-first: a failing test per point, the least code to pass, refactor green. Use when writing code with behaviour to test.
 ---
 
 # TDD

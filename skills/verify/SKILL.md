@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Prove a card's work is finished - run the project's checks for real, hold the change against the card, and check the working tree is clean. Use before saying a card is done, before opening a pull request, and when the user asks whether the work is finished.
+description: Prove a card is done: run the checks, hold the diff against its points, check for leftovers. Use before calling it done, opening a PR or merging.
 ---
 
 # Verify

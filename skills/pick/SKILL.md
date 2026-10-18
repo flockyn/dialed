@@ -1,13 +1,14 @@
 ---
 name: pick
-description: Choose the next tracker card and start it - resume work already in progress, respect the review cap, skip blocked cards, then move the chosen one to doing. Use when the user wants to start work or asks what's next.
+description: Pick and start the next card: resume work in progress, respect the review cap, skip blocked cards. Use when the user wants to start work or asks what's next.
 ---
 
 # Pick
 
 ## 1. Read the settings
 
-- Read the settings and the tracker's adapter in one command, from the settings root:
+- The session start printed the settings and the adapter's Operations ("This project"): use them, and
+  read nothing again. Only when they are missing, read both in one command from the settings root:
 
 ```sh
 cat .claude/dialed.json .claude/dialed.local.json 2>/dev/null

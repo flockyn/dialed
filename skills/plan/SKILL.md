@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Turn a picked card into small ordered steps before coding - each naming the files to touch and the check that proves it. Use after a card is picked and its worktree is ready, before writing code for it.
+description: Break a picked card into small steps, each naming its files and the check that proves it. Use after pick, before writing the card's code.
 ---
 
 # Plan
