@@ -16,6 +16,8 @@ matches the moment instead of improvising.
 - **Don't over-engineer.** The simplest change that works: no abstractions, options or layers for needs
   the card doesn't have. A second real use is the trigger to generalize, not the first.
 - **Never claim done without evidence.** Run the project's checks and report the real output, failures included.
+- **Few turns.** Read everything a step needs in one command, and chain each edit with the check that
+  proves it (`... && make check`): every turn re-reads the whole context.
 - **Subagents only when the user asks for them.**
 - **Keep each project self-contained.** Never name or copy from unrelated projects in code, commits or PRs.
 - **The project's own conventions win.** When its docs and a dialed skill disagree, follow the project and say so.
