@@ -51,6 +51,9 @@ so far; follow them, and record new ones here when they are made.
   (`/<repo>` under it in a workspace). Branches are made with `--no-track`, so `raise` pushes with `-u`.
 - A worktree's port slot is git config `branch.<branch>.dialedslot`, shared by every worktree of the
   repository and dropped with the branch: no state file. Slots start at 0, the lowest free one is taken.
+- `raise` runs `verify` first, pushes with `-u`, reuses an open pull request for the branch, and links
+  the card with a closing keyword on GitHub trackers. With the `local` tracker the move to `review` is
+  committed on the card's branch, so the board changes with the work.
 - `handoff` is `auto`, a token count, or `off`. A `PostToolUse` hook reads the real usage from the
   transcript, since Claude cannot measure its own context, and says once per session when it passes.
 - `auto` is 85% of the model's window, not a `PreCompact` hook: a local session compacts only after the
