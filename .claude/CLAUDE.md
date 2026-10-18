@@ -54,3 +54,19 @@ so far; follow them, and record new ones here when they are made.
 - Merge only when the user says so: squash, pinned with `--match-head-commit`.
 - Owned by the Flockyn organization (`flockyn/dialed`), MIT, copyright Flockyn. The repo stays private
   until the core skills are ready.
+
+## CI
+
+- One workflow; jobs that do not apply are skipped with `if:`, never held by a workflow `paths:` filter
+  or an approval, so the PR still goes green.
+- `validate` on every PR. `smoke` on Ubuntu, Windows and macOS when a PR touches `trackers/`, `tools/`,
+  `skills/init/` or `.github/`. `e2e` only by hand or on a PR labelled `e2e`, since it costs API credit;
+  remove the label once it passes.
+- `e2e` runs the Claude Code CLI with an API key from the `e2e` environment. Promotional credit covers
+  that, but not `anthropics/claude-code-action` nor a federated service account; the federation rule is
+  kept for when regular credit exists. GitHub's OIDC subject includes ids:
+  `repo:flockyn@147940323/dialed@1423793316:environment:e2e`.
+- `SANDBOX_TOKEN` is a fine-grained token with Issues and organization Projects access to the sandbox only.
+- GitHub lists lag behind edits; scripts confirm a change by reading the single issue or board item.
+- The CI token and local `gh` share one hourly API quota: watch runs with slow REST polling, not
+  `gh pr checks --watch`.
