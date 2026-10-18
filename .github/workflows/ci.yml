@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: Run the Claude end-to-end job
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Validate the plugin
+        run: claude plugin validate .
+
+  # Smoke runs on Ubuntu when a pull request touches what it tests, and on every system by hand or with the
+  # smoke label; skipped counts as passing.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      smoke: ${{ steps.diff.outputs.smoke }}
+      os: ${{ steps.diff.outputs.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          ALL_SYSTEMS: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'smoke') }}
+        run: |
+          touched=false
+          if [ "$EVENT" = pull_request ] &&
+            git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|scripts/|\.github/)'; then
+            touched=true
+          fi
+          if [ "$ALL_SYSTEMS" = true ]; then
+            echo "smoke=true"
+            echo 'os=["ubuntu-latest", "windows-latest", "macos-latest"]'
+          else
+            echo "smoke=$touched"
+            echo 'os=["ubuntu-latest"]'
+          fi >> "$GITHUB_OUTPUT"
+
+  smoke:
+    needs: changes
+    if: needs.changes.outputs.smoke == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.os) }}
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ secrets.SANDBOX_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the adapter commands against the sandbox
+        run: bash scripts/ci-smoke.sh
+
+  # Costs API usage, so it runs only by hand or on a pull request labelled e2e.
+  e2e:
+    needs: validate
+    if: (github.event_name == 'workflow_dispatch' && inputs.e2e) || contains(github.event.pull_request.labels.*.name, 'e2e')
+    runs-on: ubuntu-latest
+    environment: e2e
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ secrets.SANDBOX_TOKEN }}
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+        with:
+          path: .dialed
+      # Init needs only a repository whose remote is the sandbox, so the token needs no access to its contents.
+      - name: Point an empty repository at the sandbox
+        run: |
+          git init -q -b main
+          git remote add origin https://github.com/flockyn/dialed-sandbox.git
+          echo ".dialed/" >> .git/info/exclude
+          git -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m init
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Runs the CLI directly, since promotional credit does not cover the GitHub action. It authenticates by
+      # workload identity federation: GitHub's identity token, kept fresh in a file, is exchanged by the CLI.
+      - name: Run /dialed:init and card operations
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          ANTHROPIC_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/identity-token
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          # Each identity token can be exchanged once and expires within minutes, so refresh it in the background.
+          fetch_token() {
+            curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE.new"
+            mv "$ANTHROPIC_IDENTITY_TOKEN_FILE.new" "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+          }
+          fetch_token
+          (while sleep 240; do fetch_token; done) &
+          trap 'kill $!' EXIT
+          claude -p --plugin-dir .dialed --permission-mode bypassPermissions --max-turns 60 <<EOF
+          /dialed:init
+
+          My answers up front, don't ask anything: tracker github-projects, board number 1 of owner flockyn,
+          its status field is "Stage" (Backlog, Ready, In progress, In review, Done; leave On Hold out),
+          no priority field, accept the detected host and checks, no worktrees, no review cap, no owner label.
+
+          After init, use the github-projects adapter to create a card titled "e2e $RUN_ID" in
+          flockyn/dialed-sandbox and move it to ready.
+          EOF
+      - name: Check the settings and the card
+        run: bash .dialed/scripts/ci-e2e.sh

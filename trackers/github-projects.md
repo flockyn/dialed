@@ -53,6 +53,14 @@ gh project item-edit --id <item id> --project-id <projectId> \
   --field-id <statusFieldId> --single-select-option-id <optionId of the target state>
 ```
 
+The board list can lag behind a move, so confirm it by reading the card itself:
+
+```sh
+gh api graphql -f id=<item id> -f field=<statusField> --jq '.data.node.fieldValueByName.name' -f query='
+  query($id: ID!, $field: String!) { node(id: $id) { ... on ProjectV2Item {
+    fieldValueByName(name: $field) { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }'
+```
+
 **Create a card.** Create the issue, add it to the board, then move it to `backlog`:
 
 ```sh
