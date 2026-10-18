@@ -48,7 +48,7 @@ jobs:
           case "$EVENT" in
             workflow_dispatch) echo "adapters=true" ;;
             pull_request)
-              if git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|\.github/)'; then
+              if git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|scripts/|\.github/)'; then
                 echo "adapters=true"
               else
                 echo "adapters=false"
@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run the adapter commands against the sandbox
-        run: bash .github/smoke.sh
+        run: bash scripts/smoke.sh
 
   # Costs API usage, so it runs only by hand or on a pull request labelled e2e.
   e2e:
@@ -132,4 +132,4 @@ jobs:
           flockyn/dialed-sandbox and move it to ready.
           EOF
       - name: Check the settings and the card
-        run: bash .dialed/.github/e2e-check.sh
+        run: bash .dialed/scripts/e2e-check.sh
