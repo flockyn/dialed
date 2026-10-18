@@ -24,7 +24,9 @@ so far; follow them, and record new ones here when they are made.
 - `using-dialed` is Claude-only (`user-invocable: false` once it is loaded by a hook).
 - `init` is user-only (`disable-model-invocation: true`).
 - `merge` stays loadable by Claude: if it were user-only, a merge asked for in plain words would skip its
-  checklist. The guard is a hook that blocks `gh pr merge` without `--match-head-commit`.
+  checklist. The guard is a hook that blocks `gh pr merge` without `--match-head-commit <sha>`.
+- `merge` first squashes the pull request onto the latest base in a throwaway worktree and runs the full
+  checks there, so what lands is what was tested, then merges pinned to the head sha that passed.
 
 ## Settings
 
