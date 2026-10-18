@@ -10,6 +10,9 @@ cards=()
 item=""
 
 fail() { echo "::error::$1"; exit 1; }
+
+# Retries a gh call twice, since GitHub's API sometimes fails a request for no reason of ours.
+gh() { command gh "$@" && return; sleep 5; command gh "$@" && return; sleep 10; command gh "$@"; }
 group() { echo "::group::$1"; }
 
 # Closes this run's cards and removes its board item, even after a failure.
