@@ -117,5 +117,9 @@ jobs:
 
             After init, use the github-projects adapter to create a card titled "e2e ${{ github.run_id }}" in
             flockyn/dialed-sandbox and move it to ready.
+      # The action hides Claude's output, so show only the final result message when it fails.
+      - name: Show why Claude stopped
+        if: failure()
+        run: jq -r '.[] | select(.type == "result") | .result // .errors // "no message"' "$RUNNER_TEMP/claude-execution-output.json" || true
       - name: Check the settings and the card
         run: bash .dialed/.github/e2e-check.sh
