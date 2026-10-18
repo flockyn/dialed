@@ -4,6 +4,39 @@ A Claude Code plugin for shipping work from card to merged, fast and clean.
 It takes a card from the tracker through shaping, planning, an isolated worktree, tests, review and a
 verified merge, and hands a long session over to a fresh one at a clean point.
 
+## Why
+
+Coding agents write code quickly. What goes wrong is everything around it:
+
+- **The work drifts from the card.** Extras creep in, points get missed, and nobody checks the diff
+  against what was asked.
+- **"Done" without proof.** The agent says the tests pass without running them.
+- **The merge is not what was tested.** A branch passes on an old base, or gets a new commit after review.
+- **Long sessions lose the thread.** The context fills up, gets compacted, and decisions vanish with it.
+
+Dialed keeps the agent on the card, makes it show real check output, merges only the commit that passed
+on the latest base, and hands off before the context runs out.
+
+## How it works
+
+1. **Shape.** You bring an idea, and `shape` asks what is unclear and turns it into cards: one pull
+   request each, with points a reviewer can check and blockers between them.
+2. **Pick.** You ask what's next, and `pick` resumes work in progress or offers the next unblocked card,
+   then moves it to doing. `worktree` gives it its own branch, directory and ports.
+3. **Build.** `design` settles the approach when there is a real choice, `plan` breaks the card into
+   small steps, and `tdd` builds each point test-first. `debug` takes over when something fails.
+4. **Prove.** `verify` runs the project's checks for real, holds the diff against the card's points and
+   looks for leftovers. Only a clean result goes on.
+5. **Raise and review.** `raise` pushes and opens the pull request linked to the card, and `review`
+   checks it against the card and the project's conventions.
+6. **Merge, when you say so.** `merge` squashes onto the latest base in a throwaway worktree, runs the
+   checks there, and merges pinned to the commit that passed. `sync` brings a branch or the board back in
+   step when the base moves.
+
+Along the way, `handoff` writes a note at a clean point when the context gets long, and the next session
+picks it up. Ask for parallel work and `delegate` hands independent cards to subagents, each in its own
+worktree, then reviews and verifies what they did.
+
 ## Install
 
 In Claude Code:
@@ -18,6 +51,11 @@ Or from a terminal: `claude plugin install dialed --marketplace flockyn/dialed`.
 Then, in each project, run `/dialed:init` once. It detects the code host, tracker, checks and conventions,
 asks only what it could not settle, and writes `.claude/dialed.json` for the team to commit.
 
+To check it works, start a fresh session in the project and ask "what's next?": `pick` should list the
+cards that are ready.
+
+To update: `/plugin marketplace update dialed`, then restart the session.
+
 ## Requirements
 
 - Git, and Bash (Git Bash on Windows). Hooks use only bash, sed and grep.
@@ -26,35 +64,31 @@ asks only what it could not settle, and writes `.claude/dialed.json` for the tea
 
 ## Trackers
 
-| Tracker | Status |
-|---|---|
-| GitHub Projects | Supported |
-| GitHub Issues | Supported |
-| Local board (a markdown file in the repo) | Supported |
-
-The code host is GitHub, or none for a repository without a remote.
+GitHub Projects, GitHub Issues, or a local board kept as a Markdown file in the repository. The code host
+is GitHub, or none for a repository without a remote.
 
 ## Skills
 
-Each skill is also a slash command, `/dialed:<name>`. Claude picks the right one as the work moves on.
+You run `init`. Claude reaches for the rest on its own when the moment fits, and each is also a slash
+command, `/dialed:<name>`, if you want one directly.
 
-| Skill | What it does |
-|---|---|
-| `init` | Sets dialed up for a project (you run it) |
-| `shape` | Turns an idea into cards, one pull request each, with checkable points and blockers |
-| `pick` | Resumes work in progress, or offers the next unblocked card and moves it to doing |
-| `delegate` | Hands independent cards to subagents in their own worktrees, when you ask |
-| `worktree` | Makes, lists and removes a card's worktree, branch and port block |
-| `design` | Settles the approach when a card has a real choice, and records it |
-| `plan` | Breaks a card into small steps, each with the check that proves it |
-| `tdd` | Builds each point test-first with the project's own test framework |
-| `debug` | Reproduces a failure, tests one hypothesis at a time, fixes the root cause |
-| `verify` | Runs the checks for real, holds the diff against the card, checks for leftovers |
-| `review` | Reviews a pull request against its card and conventions, findings by severity |
-| `raise` | Verifies, pushes and opens the pull request, linked to the card |
-| `sync` | Brings a branch up to date with its base, and the board in step with the PRs |
-| `merge` | Squashes onto the latest base, runs the checks there, merges pinned to that commit |
-| `handoff` | Writes a note at a clean point so a fresh session carries on |
+| Skill | When it runs | What it does |
+|---|---|---|
+| [`init`](skills/init/SKILL.md) | You run it once per project | Detects and writes the project settings |
+| [`shape`](skills/shape/SKILL.md) | New work is not on the tracker yet | Turns an idea into cards with checkable points and blockers |
+| [`pick`](skills/pick/SKILL.md) | You want to start work or ask what's next | Resumes work in progress, or offers the next unblocked card |
+| [`delegate`](skills/delegate/SKILL.md) | You ask for subagents or parallel work | Hands independent cards to subagents in their own worktrees |
+| [`worktree`](skills/worktree/SKILL.md) | A card was just picked, or merged | Makes or removes a card's worktree, branch and port block |
+| [`design`](skills/design/SKILL.md) | A card's approach is a real choice | Gives two or three options, recommends one, records the decision |
+| [`plan`](skills/plan/SKILL.md) | Before writing a card's code | Breaks it into small steps, each with the check that proves it |
+| [`tdd`](skills/tdd/SKILL.md) | Writing code with behaviour to test | Builds each point test-first with the project's own framework |
+| [`debug`](skills/debug/SKILL.md) | A test, check or command fails | Reproduces, tests one hypothesis at a time, fixes the root cause |
+| [`verify`](skills/verify/SKILL.md) | Before calling a card done | Runs the checks, holds the diff against the card, checks for leftovers |
+| [`raise`](skills/raise/SKILL.md) | The card is verified | Pushes and opens the pull request, linked to the card |
+| [`review`](skills/review/SKILL.md) | You ask for a review | Reviews against the card and conventions, findings by severity |
+| [`sync`](skills/sync/SKILL.md) | The base moved, or the board is out of step | Updates the branch, and lists board moves for your OK |
+| [`merge`](skills/merge/SKILL.md) | You say to merge | Trials the squash on the latest base, merges pinned to that commit |
+| [`handoff`](skills/handoff/SKILL.md) | The context passes the handoff point | Writes a note at a clean point so a fresh session carries on |
 
 ## Hooks
 
