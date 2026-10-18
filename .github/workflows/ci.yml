@@ -82,7 +82,6 @@ jobs:
     environment: e2e
     permissions:
       contents: read
-      id-token: write
     env:
       GH_TOKEN: ${{ secrets.SANDBOX_TOKEN }}
     steps:
@@ -97,21 +96,12 @@ jobs:
           git remote add origin https://github.com/flockyn/dialed-sandbox.git
           echo ".dialed/" >> .git/info/exclude
           git -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m init
-      # Prints the identity token's claims, never the token, to compare with the federation rule.
-      - name: Show the identity token claims
-        run: |
-          token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -r .value)
-          payload=$(cut -d. -f2 <<< "$token" | tr '_-' '/+')
-          while [ $(( ${#payload} % 4 )) -ne 0 ]; do payload="$payload="; done
-          base64 -d <<< "$payload" | jq '{iss, sub, aud, repository, repository_id, repository_owner_id, environment}'
       - name: Run /dialed:init and card operations
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
-          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
-          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
-          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          # An API key, not workload identity federation: promotional credit does not cover a federated
+          # service account. The key lives in the e2e environment, so only this job can read it.
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           # The action checks the run's own repository with this token; Claude's gh calls get the sandbox token.
           github_token: ${{ github.token }}
           settings: '{"env": {"GH_TOKEN": "${{ secrets.SANDBOX_TOKEN }}"}}'
