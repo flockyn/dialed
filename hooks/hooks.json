@@ -1,0 +1,17 @@
+{
+  "description": "Hand off a long session at a clean point, and point the next session to the note",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/handoff-check.sh\"", "timeout": 10 }]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/handoff-resume.sh\"", "timeout": 10 }]
+      }
+    ]
+  }
+}

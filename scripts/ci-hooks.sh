@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Runs the handoff hooks against made-up transcripts and settings; needs no account.
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"; rm -f "${TMPDIR:-/tmp}"/dialed-handoff-ci-*' EXIT
+
+fail() { echo "::error::$1"; exit 1; }
+
+# Writes transcript $1, whose last main-chain request sent $3 tokens with model $2, behind a subagent
+# line and a smaller earlier request, with a decoy count in the message text.
+transcript() {
+  local t="$work/$1.jsonl" half=$(( $3 / 2 ))
+  {
+    echo '{"type":"user","message":{"role":"user","content":"hello"}}'
+    echo '{"type":"assistant","message":{"model":"'"$2"'","usage":{"input_tokens":5,"cache_read_input_tokens":10,"cache_creation_input_tokens":0}}}'
+    echo '{"type":"assistant","message":{"model":"'"$2"'","content":[{"type":"text","text":"\"input_tokens\":999999"}],"usage":{"input_tokens":4,"cache_read_input_tokens":'"$half"',"cache_creation_input_tokens":'"$(( $3 - half - 4 ))"',"iterations":[{"input_tokens":1}]}}}'
+    echo '{"type":"assistant","isSidechain":true,"message":{"model":"'"$2"'","usage":{"input_tokens":1,"cache_read_input_tokens":1,"cache_creation_input_tokens":1}}}'
+  } > "$t"
+  echo "$t"
+}
+
+# Runs the check as session $1, with settings $2 (none when empty), model $3 and $4 tokens, plus extra
+# input fields $5; prints the hook's output.
+check() {
+  local project="$work/$1" t
+  mkdir -p "$project/.claude" "$project/sub"
+  [ -n "$2" ] && echo "$2" > "$project/.claude/dialed.json"
+  t=$(transcript "$1" "$3" "$4")
+  echo "{\"session_id\":\"ci-$1\",\"transcript_path\":\"$t\",\"cwd\":\"$project/sub\",\"hook_event_name\":\"PostToolUse\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"echo \\\"cwd\\\": \\\"/elsewhere\\\"\"}${5:-}}" \
+    | bash "$root/hooks/handoff-check.sh"
+}
+
+# Checks output $2 of case $1 contains $3, or is empty when $3 is.
+expect() {
+  if [ -z "$3" ]; then [ -z "$2" ] || fail "$1: expected no output, got $2"
+  else printf '%s' "$2" | grep -qF "$3" || fail "$1: expected '$3', got '$2'"; fi
+  echo "ok: $1"
+}
+
+echo "::group::handoff-check"
+expect "token count, under" "$(check a '{"handoff": 500000}' claude-opus-5-5 499999)" ""
+expect "token count, over" "$(check b '{"handoff": 500000}' claude-opus-5-5 500000)" \
+  "holds 500000 tokens, past this project's handoff point of 500000"
+expect "auto, Claude 5, under" "$(check c '{"host": "none"}' claude-opus-5-5 849999)" ""
+expect "auto, Claude 5, over" "$(check d '{"host": "none"}' claude-opus-5-5 850000)" "handoff point of 850000"
+expect "auto, older model" "$(check e '{"handoff": "auto"}' claude-sonnet-4-5 170000)" "handoff point of 170000"
+expect "auto, [1m] variant" "$(check f '{"handoff": "auto"}' 'claude-sonnet-4-5[1m]' 849999)" ""
+expect "auto, window override" "$(CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000 check g '{}' claude-opus-5-5 340000)" \
+  "handoff point of 340000"
+expect "off" "$(check h '{"handoff": "off"}' claude-opus-5-5 990000)" ""
+expect "no settings" "$(check i '' claude-opus-5-5 990000)" ""
+expect "subagent" "$(check j '{"handoff": 1000}' claude-opus-5-5 5000 ',"agent_id":"a1"')" ""
+
+out=$(check k '{"handoff": 1000}' claude-opus-5-5 5000)
+expect "first notice" "$out" "additionalContext"
+printf '%s' "$out" | { python3 -I -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null \
+  || python -I -c 'import json,sys; json.load(sys.stdin)'; } || fail "the notice is not valid JSON"
+echo "ok: the notice is valid JSON"
+expect "once per session" "$(check k '{"handoff": 1000}' claude-opus-5-5 6000)" ""
+echo "::endgroup::"
+
+echo "::group::handoff-resume"
+mkdir -p "$work/r/.claude" "$work/r/deep/er"
+echo '{}' > "$work/r/.claude/dialed.json"
+expect "no note" "$(echo "{\"cwd\":\"$work/r/deep/er\"}" | bash "$root/hooks/handoff-resume.sh")" ""
+echo "# Handoff" > "$work/r/.claude/dialed.handoff.md"
+expect "note waiting" "$(echo "{\"cwd\":\"$work/r/deep/er\"}" | bash "$root/hooks/handoff-resume.sh")" \
+  "dialed.handoff.md"
+echo "::endgroup::"
+
+echo "hook checks passed"

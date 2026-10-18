@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# PostToolUse: once the context passes the project's handoff point, tells Claude to hand off at the next
+# clean point. Reads the real usage from the transcript, since Claude cannot measure its own context.
+# Plain sed and grep, so it runs on macOS, Linux and Git Bash without jq.
+
+input=$(cat)
+
+# First occurrence of a string field; the common fields come before the tool's own input and output.
+field() { printf '%s' "$input" | grep -o "\"$1\": *\"[^\"]*\"" | head -1 | sed 's/.*: *"//; s/"$//; s/\\\\/\//g'; }
+
+# A subagent's context is its own, and the note would reach the subagent instead of the session.
+printf '%s' "$input" | grep -q '"agent_id": *"' && exit 0
+
+transcript=$(field transcript_path)
+session=$(field session_id)
+dir=$(field cwd)
+[ -f "$transcript" ] || exit 0
+
+# The settings root is the nearest directory at or above cwd holding .claude/dialed.json.
+while [ ! -f "$dir/.claude/dialed.json" ]; do
+  up=$(dirname "$dir")
+  [ "$up" = "$dir" ] && exit 0
+  dir=$up
+done
+
+handoff=$(sed -n 's/.*"handoff": *"\{0,1\}\([a-z0-9]*\)"\{0,1\}.*/\1/p' "$dir/.claude/dialed.json" | head -1)
+[ "$handoff" = off ] && exit 0
+
+marker="${TMPDIR:-/tmp}/dialed-handoff-$session"
+[ -f "$marker" ] && exit 0
+
+# The context is everything the last main-chain request sent: fresh input plus cache reads and writes.
+last=$(tail -n 400 "$transcript" | grep '"type": *"assistant"' | grep '"usage"' | grep -v '"isSidechain": *true' | tail -1)
+[ -n "$last" ] || exit 0
+num() { n=$(printf '%s' "$last" | grep -o "\"$1\": *[0-9]*" | head -1 | sed 's/.*: *//'); echo "${n:-0}"; }
+used=$(( $(num input_tokens) + $(num cache_read_input_tokens) + $(num cache_creation_input_tokens) ))
+
+if [ -n "$handoff" ] && [ "$handoff" != auto ]; then
+  point=$handoff
+else
+  # Claude Code compacts once the context reaches the model's window, so auto hands off at 85% of it.
+  # Claude 5 models and [1m] variants have a 1M window, older ones 200K; add a line when that changes.
+  model=$(printf '%s' "$last" | grep -o '"model": *"[^"]*"' | head -1 | sed 's/.*: *"//; s/"$//')
+  window=200000
+  if [[ "$model" == *"[1m]"* ]] || { [[ "$model" =~ ^claude-[a-z]+-([0-9]+) ]] && [ "${BASH_REMATCH[1]}" -ge 5 ]; }; then
+    window=1000000
+  fi
+  [ -n "$CLAUDE_CODE_AUTO_COMPACT_WINDOW" ] && [ "$CLAUDE_CODE_AUTO_COMPACT_WINDOW" -lt "$window" ] \
+    && window=$CLAUDE_CODE_AUTO_COMPACT_WINDOW
+  [ -n "$CLAUDE_AUTOCOMPACT_PCT_OVERRIDE" ] && [ "$CLAUDE_AUTOCOMPACT_PCT_OVERRIDE" -lt 100 ] \
+    && window=$(( window * CLAUDE_AUTOCOMPACT_PCT_OVERRIDE / 100 ))
+  point=$(( window * 85 / 100 ))
+fi
+
+[ "$used" -ge "$point" ] || exit 0
+touch "$marker"
+printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' \
+  "dialed: the context holds $used tokens, past this project's handoff point of $point. The handoff skill (/dialed:handoff) applies at the next clean point: finish the current step, then hand off instead of starting a new one."

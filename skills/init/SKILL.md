@@ -47,7 +47,8 @@ Every adapter maps the tracker's own columns to the five dialed states: `backlog
 - **Owner label:** whether cards are split between people or machines by a label, and which label is
   this one's. This value is personal, so it goes in `.claude/dialed.local.json`, never the shared file.
 - **Handoff threshold:** when a long session should stop at a clean point and hand off to a fresh one.
-  `auto` (default) hands off just before Claude Code would compact the context; a number such as `500000`
+  `auto` (default) hands off at 85% of the model's context window, before Claude Code would compact it; a
+  number such as `500000`
   hands off once the context reaches that many tokens; `off` never hands off.
 
 ## 5. Write the files

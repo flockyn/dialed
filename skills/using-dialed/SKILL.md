@@ -25,3 +25,4 @@ matches the moment instead of improvising.
 |---|---|
 | `using-dialed` | Starting a session (this skill) |
 | `init` | Setting dialed up for a project; the user runs it. If `.claude/dialed.json` is missing, suggest `/dialed:init` |
+| `handoff` | The context passed the handoff point, the user asks to hand off, or a handoff note is waiting |
