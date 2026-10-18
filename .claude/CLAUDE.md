@@ -92,6 +92,8 @@ so far; follow them, and record new ones here when they are made.
 
 - Branch from `main`, open a PR, and run `claude plugin validate .` before pushing.
 - Merge only when the user says so: squash, pinned with `--match-head-commit`.
+- A release bumps `version` in `plugin.json` and `marketplace.json` together: `plugin update` compares
+  the version, so new commits under an unchanged one reach no existing install.
 - Owned by the Flockyn organization (`flockyn/dialed`), MIT, copyright Flockyn. The repo stays private
   until the core skills are ready.
 
