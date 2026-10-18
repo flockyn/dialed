@@ -28,8 +28,10 @@ commands() {
 # The node test runner's failure counts, in the order the agent saw them.
 fail_counts() {
   jq -r 'select(.type == "user") | .message.content[]? | select(.type == "tool_result")
-    | (.content | if type == "array" then map(.text // "") | join("\n") else (. // "") end)' "$1" \
-    | grep -oE '(ℹ|#) fail [0-9]+' | awk '{print $3}' || true
+    | (.content | if type == "array" then map(.text // "") | join("\n") else (. // "") end) + "\n---RESULT---"' "$1" \
+    | awk '/^(ℹ|#) fail [0-9]+/ { print $3; red = 0; next }
+           /^ *(✖|not ok) / { red = 1 }
+           /^---RESULT---$/ { if (red) print 1; red = 0 }' || true
 }
 # The steps that matter, in order, even when chained in one command; a check counts only when run.
 steps() {
