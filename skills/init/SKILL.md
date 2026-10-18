@@ -36,6 +36,10 @@ Read the adapter for the chosen tracker and follow its **Setup** section:
 - `github-issues`: `${CLAUDE_PLUGIN_ROOT}/trackers/github-issues.md`
 - `local`: `${CLAUDE_PLUGIN_ROOT}/trackers/local.md`
 
+Experimental, not yet tested against a real account. Before setting one up, say so and offer `local`:
+
+- `linear`: `${CLAUDE_PLUGIN_ROOT}/trackers/linear.md`
+
 For any other tracker, say it is not supported yet and offer `local`.
 
 Every adapter maps the tracker's own columns to the five dialed states: `backlog`, `ready`, `doing`,
@@ -70,8 +74,9 @@ Every adapter maps the tracker's own columns to the five dialed states: `backlog
 Leave out `workspace` for a single repo, and make `checks` a single string there. Leave out `reviewCap`
 and `worktrees` when the user does not want them, and `handoff` when it is `auto`.
 
-`.claude/dialed.local.json`, personal: `{ "ownerLabel": "laptop" }`. Write it only when there is an
-owner label, and then, when the root is a repository, add it to the `.gitignore`.
+`.claude/dialed.local.json`, personal: `{ "ownerLabel": "laptop" }`, plus `linearApiKey` for Linear.
+Write it only when it has something to hold, and then, when the root is a repository, add it to the
+`.gitignore`.
 
 ## 6. Prove it works
 
