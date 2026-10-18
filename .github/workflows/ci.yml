@@ -86,17 +86,16 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.SANDBOX_TOKEN }}
     steps:
-      - name: Check out the sandbox
-        uses: actions/checkout@v7
-        with:
-          repository: flockyn/dialed-sandbox
-          token: ${{ secrets.SANDBOX_TOKEN }}
       - name: Check out the plugin
         uses: actions/checkout@v7
         with:
           path: .dialed
-      - name: Keep the plugin out of the sandbox's git status
-        run: echo ".dialed/" >> .git/info/exclude
+      # Init needs only a repository whose remote is the sandbox, so the token needs no access to its contents.
+      - name: Point an empty repository at the sandbox
+        run: |
+          git init -q -b main
+          git remote add origin https://github.com/flockyn/dialed-sandbox.git
+          echo ".dialed/" >> .git/info/exclude
       - name: Run /dialed:init and card operations
         uses: anthropics/claude-code-action@v1
         with:

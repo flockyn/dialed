@@ -29,6 +29,11 @@ echo "settings are right"
 
 n=$(gh issue list -R $R --state open --limit 1000 --json number,title --jq ".[] | select(.title == \"$title\") | .number")
 [ -n "$n" ] || fail "no open card titled '$title'"
-stage=$(gh project item-list 1 --owner flockyn --format json --limit 1000 --jq ".items[] | select(.content.number == $n) | .stage")
+# The board list lags behind moves, so poll it until it shows the card.
+for _ in $(seq 1 10); do
+  stage=$(gh project item-list 1 --owner flockyn --format json --limit 1000 --jq ".items[] | select(.content.number == $n) | .stage")
+  [ "$stage" = Ready ] && break
+  sleep 3
+done
 [ "$stage" = Ready ] || fail "card #$n is in '$stage', not Ready"
 echo "card #$n is in Ready"

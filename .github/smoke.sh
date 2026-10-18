@@ -73,9 +73,20 @@ ready=$(gh project field-list $N --owner $O --format json --jq '.fields[] | sele
 
 item=$(gh project item-add $N --owner $O --url "https://github.com/$R/issues/$b" --format json --jq .id)
 gh project item-edit --id "$item" --project-id "$pid" --field-id "$fid" --single-select-option-id "$ready" >/dev/null
-stage=$(gh project item-list $N --owner $O --format json --limit 1000 --jq ".items[] | select(.id == \"$item\") | .stage")
+stage=$(gh api graphql -f id="$item" -f field=Stage --jq '.data.node.fieldValueByName.name' -f query='
+  query($id: ID!, $field: String!) { node(id: $id) { ... on ProjectV2Item {
+    fieldValueByName(name: $field) { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }')
 [ "$stage" = Ready ] || fail "board card is in '$stage', not Ready"
 echo "#$b is in Ready on board $N"
+
+# The board list lags behind moves, so poll it until it shows the card.
+for _ in $(seq 1 10); do
+  stage=$(gh project item-list $N --owner $O --format json --limit 1000 --jq ".items[] | select(.id == \"$item\") | .stage")
+  [ "$stage" = Ready ] && break
+  sleep 3
+done
+[ "$stage" = Ready ] || fail "the board list never showed #$b in Ready"
+echo "board list shows #$b in Ready"
 echo "::endgroup::"
 
 echo "smoke passed on $tag"
