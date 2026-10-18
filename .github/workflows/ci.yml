@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run the adapter commands against the sandbox
-        run: bash scripts/smoke.sh
+        run: bash scripts/ci-smoke.sh
 
   # Costs API usage, so it runs only by hand or on a pull request labelled e2e.
   e2e:
@@ -132,4 +132,4 @@ jobs:
           flockyn/dialed-sandbox and move it to ready.
           EOF
       - name: Check the settings and the card
-        run: bash .dialed/scripts/e2e-check.sh
+        run: bash .dialed/scripts/ci-e2e.sh
