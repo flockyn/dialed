@@ -32,8 +32,7 @@ asks only what it could not settle, and writes `.claude/dialed.json` for the tea
 | GitHub Issues | Supported |
 | Local board (a markdown file in the repo) | Supported |
 
-The code host is GitHub, or none for a repository without a remote. Adapters for GitLab, Linear and Jira
-are in progress and not released yet.
+The code host is GitHub, or none for a repository without a remote.
 
 ## Skills
 
