@@ -6,40 +6,27 @@ user-invocable: false
 
 # Using dialed
 
-Dialed takes work from a tracker card to a verified merge. Each step has its own skill; use the one that
-matches the moment instead of improvising.
+Dialed takes a tracker card to a verified merge, one skill per step: use the one for the moment. `init`
+is the user's; suggest `/dialed:init` when `.claude/dialed.json` is missing.
 
-## Rules that hold in every step
+## Rules
 
-- **Merge only when the user says so.** Finishing review is not permission to merge.
-- **Build only what the card needs.** No refactors or extras outside its scope.
-- **Don't over-engineer.** The simplest change that works: no abstractions, options or layers for needs
-  the card doesn't have. A second real use is the trigger to generalize, not the first.
-- **Never claim done without evidence.** Run the project's checks and report the real output, failures included.
-- **Few turns.** Read everything a step needs in one command, and chain each edit with the check that
-  proves it (`... && make check`): every turn re-reads the whole context.
-- **Subagents only when the user asks for them.**
-- **Keep each project self-contained.** Never name or copy from unrelated projects in code, commits or PRs.
-- **The project's own conventions win.** When its docs and a dialed skill disagree, follow the project and say so.
+- **Merge only when the user says so.** A finished review is not permission.
+- **Only what the card needs**, the simplest way: no extras, abstractions or options it does not need.
+- **Evidence before "done":** run the checks and report the real output, failures included.
+- **Few turns:** read all a step needs in one command; chain each edit with its check (`... && make check`).
+  Test-first fits one command too when the fix is clear: add the test, run it red, apply the fix, run green.
+- **Subagents only when asked.** Never name or copy from unrelated projects.
+- **The project's conventions win;** say so when they differ from a skill.
 
-## The flow
+## Flow
 
-A card goes through these steps in order, each with its skill loaded, also when the user asks for the
-whole way at once ("take the next card to merged"):
+`pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`, also when asked for the whole way
+at once, and never skipped because the change looks small. A step that does not apply is skipped by its
+own skill. `design` before `plan` when the approach is open, `debug` when something fails, `review` when
+asked, `merge` only once the user said so.
 
-`pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`
-
-- `design` comes before `plan` when the approach is open; `debug` takes over when something fails.
-- `merge` only when the user said so, now or up front. `review` when asked.
-- With `host: none` and the merge already allowed, skip `raise` and `merge`: once `verify` passes and the
-  base has not moved (`git merge-base --is-ancestor <base> <branch>`), `git switch <base>`, `git merge
-  --squash <branch>`, move the card to done, and commit once with the card id. A moved base needs `merge`.
-- The project's settings and its tracker's Operations are below: never read them again.
-- Never skip a step because the change looks small. A step that does not apply (no worktrees set up,
-  no code host) is skipped by its own skill, which says so.
-
-## Skills
-
-Each step has its own skill, and its description says when it applies: use the one that matches the
-moment instead of improvising. `init` is the user's; when `.claude/dialed.json` is missing, suggest
-`/dialed:init`.
+- **No code host, merge allowed:** skip `raise` and `merge`. Once `verify` passes on a base that has not
+  moved (`git merge-base --is-ancestor <base> <branch>`): `git switch <base> && git merge --squash
+  <branch>`, card to done, one commit naming the card. A moved base needs `merge`.
+- The settings and the tracker's Operations follow: never read them again.
