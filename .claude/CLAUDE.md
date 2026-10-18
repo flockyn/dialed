@@ -33,7 +33,8 @@ so far; follow them, and record new ones here when they are made.
   sandbox: `github-projects`, `github-issues`, `local`. Code host: GitHub, or `none` without a remote.
 - GitLab, Linear and Jira come as **experimental** adapters in their own PR, marked so in `init`, until
   someone tests them against a real account. Bitbucket waits until a project needs it.
-- Test adapters against the private `cndrsdrmn/dialed-sandbox` repo and its board, never a real project.
+- Test adapters against the private `flockyn/dialed-sandbox` repo and its board #1, never a real project.
+  The sandbox belongs to an organization because fine-grained tokens cannot reach user-owned boards.
 - GitHub goes through `gh`, not the GitHub MCP server: no always-on cost, `--jq` returns only the fields
   needed, it covers boards and dependencies, and the commands can be tested by hand.
 - `gh` is checked only when a GitHub tracker is chosen. When it is missing or logged out, show the command
