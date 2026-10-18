@@ -3,8 +3,8 @@
   "name": "dialed",
   "description": "Marketplace for the dialed plugin",
   "owner": {
-    "name": "Candra Sudirman",
-    "email": "dev.cndrsdrmn@gmail.com"
+    "name": "Flockyn",
+    "url": "https://github.com/flockyn"
   },
   "plugins": [
     {
