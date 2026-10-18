@@ -46,7 +46,7 @@ One list item per card, with optional details indented below it:
 - **List cards in a state:** read the items under that state's heading, keeping those whose `owner`
   matches the owner label when one is set.
 - **Move a card:** cut the item, with its indented details, from one section and paste it at the end of
-  the target section.
+  the target section. A move needs no commit of its own: it goes in with the card's next commit.
 - **Create a card:** add it at the end of `## Backlog` with the next id.
 - **Read a card:** its list item and the details indented below it.
 - **Read a card's blockers:** a card is unblocked when every id in its `depends:` is under `## Done`.

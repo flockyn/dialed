@@ -7,10 +7,16 @@ description: Choose the next tracker card and start it - resume work already in 
 
 ## 1. Read the settings
 
-- Read `.claude/dialed.json` at the settings root, and `ownerLabel` from `.claude/dialed.local.json` when
-  it exists. If `dialed.json` is missing, suggest `/dialed:init` and stop.
-- Read the adapter for `tracker.type` at `${CLAUDE_PLUGIN_ROOT}/trackers/<type>.md` and use only its
-  Operations. Every list below except the review cap's is filtered by the owner label when one is set.
+- Read the settings and the tracker's adapter in one command, from the settings root:
+
+```sh
+cat .claude/dialed.json .claude/dialed.local.json 2>/dev/null
+cat "${CLAUDE_PLUGIN_ROOT}/trackers/$(sed -n 's/.*"type": *"\([^"]*\)".*/\1/p' .claude/dialed.json | head -1).md"
+```
+
+- If `dialed.json` is missing, suggest `/dialed:init` and stop. `ownerLabel` comes from
+  `dialed.local.json`. Use only the adapter's Operations. Every list below except the review cap's is
+  filtered by the owner label when one is set.
 
 ## 2. Resume first
 
