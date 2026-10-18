@@ -40,8 +40,14 @@ so far; follow them, and record new ones here when they are made.
 - `gh` is checked only when a GitHub tracker is chosen. When it is missing or logged out, show the command
   for the user's OS and wait; never install software or log in for them. Commands must work on macOS,
   Linux and Windows (Claude Code runs Bash through Git Bash there).
-- `handoff` is `auto` (just before Claude Code compacts the context), a token count, or `off`. A hook
-  reads the real usage from the transcript, since Claude cannot measure its own context.
+- `handoff` is `auto`, a token count, or `off`. A `PostToolUse` hook reads the real usage from the
+  transcript, since Claude cannot measure its own context, and says once per session when it passes.
+- `auto` is 85% of the model's window, not a `PreCompact` hook: a local session compacts only after the
+  API rejects a request, too late to hand off, and hooks are not told the window. The script maps Claude 5
+  and `[1m]` models to 1M and older ones to 200K, honouring `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; add a line
+  when a model family changes that.
+- The handoff note is `.claude/dialed.handoff.md`, personal and gitignored; a `SessionStart` hook points
+  the next session to it, and the session that picks it up deletes it.
 
 ## Writing skills and examples
 
@@ -60,7 +66,7 @@ so far; follow them, and record new ones here when they are made.
 - One workflow; jobs that do not apply are skipped with `if:`, never held by a workflow `paths:` filter
   or an approval, so the PR still goes green.
 - `validate` on every PR. `smoke` on Ubuntu when a PR touches `trackers/`, `tools/`, `skills/init/`,
-  `scripts/` or `.github/`, and on Ubuntu, Windows and macOS by hand or on a PR labelled `smoke`. `e2e`
+  `hooks/`, `scripts/` or `.github/`, and on Ubuntu, Windows and macOS by hand or on a PR labelled `smoke`. `e2e`
   only by hand or on a PR labelled `e2e`, since it costs API credit. Remove a label once its run passes.
   Both run their checks from `scripts/`.
 - `e2e` runs the Claude Code CLI directly and authenticates by workload identity federation: the job

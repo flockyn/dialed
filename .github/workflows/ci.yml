@@ -50,7 +50,7 @@ jobs:
         run: |
           touched=false
           if [ "$EVENT" = pull_request ] &&
-            git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|scripts/|\.github/)'; then
+            git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|hooks/|scripts/|\.github/)'; then
             touched=true
           fi
           if [ "$ALL_SYSTEMS" = true ]; then
@@ -76,6 +76,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+      - name: Run the hooks against made-up transcripts
+        run: bash scripts/ci-hooks.sh
       - name: Run the adapter commands against the sandbox
         run: bash scripts/ci-smoke.sh
 
