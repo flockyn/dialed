@@ -1,0 +1,87 @@
+---
+name: review
+description: Review a pull request against its card and the project's conventions - scope, correctness, tests, security and leftovers - and report findings ranked by severity. Use when the user asks for a review, or when pick stops at the review cap and the cards in review need one.
+---
+
+# Review
+
+Review so `merge` gets work worth merging. Reviewing is not merging, and a clean review is not permission
+to merge. When a dedicated code-review skill is installed, prefer it, then report as in step 4.
+
+## 1. Find the pull request
+
+- **Named by the user:** a number or URL.
+- **From a card in `review`:** its linked PR. `raise` writes the card in the body (`Closes #42`, the card's
+  URL, or its local id), and the branch carries the card id (`feat/42-invoice-csv`):
+
+```sh
+gh pr list --search "42 in:body" --json number,title,headRefName,url
+```
+
+  Keep the one whose body links the card or whose branch has its id. None or several: say so and ask.
+- **Otherwise:** the current branch's PR, `gh pr view --json number --jq .number`.
+
+## 2. Gather, cheaply
+
+```sh
+gh pr view <n> --json number,title,body,author,baseRefName,headRefOid,isDraft \
+  --jq '{number, title, body, author: .author.login, base: .baseRefName, sha: .headRefOid, isDraft}'
+gh pr diff <n>
+gh pr checks <n> --json name,bucket --jq '.[] | select(.bucket != "pass" and .bucket != "skipping")'
+```
+
+- **The card:** from the body or branch, read with the adapter for `tracker.type` at
+  `${CLAUDE_PLUGIN_ROOT}/trackers/<type>.md` ("Read a card"). No card: say so and review against the body.
+- **Conventions:** `CLAUDE.md`, `CONTRIBUTING.md` and each doc in `conventions` in `.claude/dialed.json`.
+- On a large diff, `gh pr diff <n> --name-only` first, then read file by file.
+
+## 3. Review along
+
+- **Scope:** it does what the card asks, every acceptance point, and nothing else.
+- **Correctness:** logic, edge cases (empty, missing, large, concurrent), error paths.
+- **Tests:** they would fail without the change, and cover the card's points.
+- **Conventions:** the project's own, as written in its docs.
+- **Security:** secrets, injection, unsafe or unchecked input, permissions.
+- **Leftovers:** debug output, commented-out code, stray `TODO`s added by this work.
+- **Checks:** a failing or pending check is blocking.
+
+Read the surrounding code when the diff alone cannot settle a point; do not guess.
+
+## 4. Report
+
+Each finding has file:line, what is wrong, why it matters and a concrete fix, most severe first, marked
+**blocking** or **suggestion**. No praise padding, no style nits the project's linters already cover.
+
+```markdown
+**Review · #57 feat: export invoices as CSV** at `a1b2c3d` for card #42
+1. **Blocking** `invoices/csv.go:48`: totals use `%v`, so 12.50 prints as 12.5. The card asks for two
+   decimals. Fix: format with `%.2f` and add a case to `TestTotals`.
+2. **Suggestion** `invoices/csv.go:12`: the header row is rebuilt per invoice. Fix: build it once.
+- **Checks:** all passing
+- **Result:** one blocking finding
+```
+
+Say plainly when there is nothing blocking.
+
+## 5. Post only when asked
+
+The report stays in the conversation. Post it only when the user asks, from a temp file:
+
+```sh
+body=$(mktemp)
+# write the report into "$body"
+gh pr review <n> --comment --body-file "$body"   # or --request-changes, or --approve
+rm "$body"
+```
+
+- Never approve your own PR: when `author` equals `gh api user --jq .login`, use `--comment`.
+- Never merge. Merging is the `merge` skill and waits for the user.
+
+## Reviewing this session's own work
+
+Be as strict as with anyone else's. List the fixes to make; make them only when the user says so.
+
+## Without a code host
+
+When `host` is `none`, review the branch's diff against its local base (`git diff <base>...<branch>`) the
+same way, and report in the conversation.

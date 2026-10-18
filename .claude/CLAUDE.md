@@ -46,6 +46,8 @@ so far; follow them, and record new ones here when they are made.
   Linux and Windows (Claude Code runs Bash through Git Bash there).
 - `verify` runs the `checks` for real, holds the diff against the card's points, and checks the tree for
   leftovers; only all three clean lets `raise` or "done" go on. Adapters gained "Read a card" for it.
+- `review` reports in the conversation and posts to GitHub only when asked; it never approves the
+  user's own pull request (it comments instead) and a failing or pending check is a blocking finding.
 - `pick` resumes a card already in `doing` before offering new ones, skips blocked cards and says so,
   and never picks unasked. Its lists follow the owner label, except the review cap, which counts the
   whole team's `review` column.
