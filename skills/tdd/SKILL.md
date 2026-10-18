@@ -20,6 +20,7 @@ with step 4.
 
 1. **Red:** write one test for the next point of the card, named for the behaviour, not the function.
 2. Run it and see it fail **for the right reason**: the assertion, not a typo, import or setup error.
+   Keep the failure in the output: a filter that hides it leaves no evidence of red.
    A test that passes at once proves nothing: fix the test or say the behaviour already exists.
 3. **Green:** write the least code that makes it pass. No extra cases, options or layers yet.
 4. Run it again and see it pass, with the tests near it.

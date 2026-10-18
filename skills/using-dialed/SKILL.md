@@ -17,6 +17,8 @@ is the user's; suggest `/dialed:init` when `.claude/dialed.json` is missing.
 - **Few turns:** read all a step needs in one command; chain each edit with its check (`... && make check`).
   Load the next step's skill in the same turn as the current step's last command.
   Test-first fits one command too when the fix is clear: add the test, run it red, apply the fix, run green.
+  Show each run's output unfiltered (`2>&1 | tail -20`), never grepped; edit in place with `perl -pi -e`,
+  not `sed -i`, which differs on macOS.
 - **Subagents only when asked.** Never name or copy from unrelated projects.
 - **The project's conventions win;** say so when they differ from a skill.
 
