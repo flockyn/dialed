@@ -15,7 +15,8 @@ every repository the card touches, with worktree paths relative to that reposito
    `chore`, `docs`) and a slug of two to four lowercase words from its title: `feat/42-invoice-csv`. When
    the project's conventions name branches differently, follow them and say so.
 2. **Find the base:** the default branch, `git symbolic-ref --short refs/remotes/origin/HEAD` without the
-   `origin/`. With `host: none`, the branch the main checkout is on.
+   `origin/`. When that is unset on GitHub, `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`.
+   With `host: none`, the branch the main checkout is on.
 3. **Without `worktrees` in settings,** the user works in the current checkout: stop if `git status
    --porcelain` shows changes, otherwise `git fetch origin <base>` and `git switch --no-track -c <branch>
    origin/<base>` (the local `<base>` with `host: none`). Say no worktree was made, and stop here.
@@ -74,7 +75,8 @@ git worktree remove <path>
 git config --unset branch.<branch>.dialedslot
 ```
 
-   Skip the unset when the branch has no slot. Use `--force` on the remove only after the user confirmed in step 1.
+   Skip the unset when the branch has no slot. Use `--force` on the remove only after the user confirmed
+   in step 1.
 3. **Delete the local branch only if merged:** `git branch -d <branch>`. A squash merge makes `-d` refuse;
    then use `-D` only when the merge is confirmed (`gh pr view <branch> --json state --jq .state` says
    `MERGED`, or `merge` just landed it with `host: none`). Otherwise keep the branch and say so.

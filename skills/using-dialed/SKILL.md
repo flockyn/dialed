@@ -27,5 +27,6 @@ matches the moment instead of improvising.
 | `using-dialed` | Starting a session (this skill) |
 | `init` | Setting dialed up for a project; the user runs it. If `.claude/dialed.json` is missing, suggest `/dialed:init` |
 | `pick` | The user wants to start work or asks what's next |
+| `worktree` | A card was just picked, the user wants an isolated workspace, or a merged card's worktree should go |
 | `handoff` | The context passed the handoff point, the user asks to hand off, or a handoff note is waiting |
 | `merge` | The user says to merge a pull request, in any words |
