@@ -61,6 +61,10 @@ so far; follow them, and record new ones here when they are made.
   (`/<repo>` under it in a workspace). Branches are made with `--no-track`, so `raise` pushes with `-u`.
 - A worktree's port slot is git config `branch.<branch>.dialedslot`, shared by every worktree of the
   repository and dropped with the branch: no state file. Slots start at 0, the lowest free one is taken.
+- `tdd` uses the project's own test framework and never adds one unasked; config, docs and generated
+  code skip test-first and are proved another way. It ends with the full `checks`, then `verify`.
+- `debug` reproduces before editing, tests one hypothesis at a time, adds the regression test through
+  `tdd`, and stops to report after two failed fixes. Neither skill weakens or skips a test.
 - `raise` runs `verify` first, pushes with `-u`, reuses an open pull request for the branch, and links
   the card with a closing keyword on GitHub trackers. With the `local` tracker the move to `review` is
   committed on the card's branch, so the board changes with the work.
