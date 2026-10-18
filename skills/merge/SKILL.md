@@ -48,14 +48,17 @@ Read `headRefOid` again. If it changed, new commits arrived: start over from ste
 not a shell variable, so the guard and the user can see what is pinned.
 
 ```sh
-gh pr merge <n> --squash --match-head-commit <sha> --subject "<title> (#<n>)"
+gh pr merge <n> --squash --match-head-commit <sha> --subject "<title> (#<n>)" \
+  && gh pr view <n> --json state,mergeCommit --jq '{state, sha: .mergeCommit.oid}'
 ```
+
+Chain the card's move to `done` (step 5) onto the same command when the adapter needs one.
 
 Delete the branch only when the project's conventions say so.
 
 ## 5. Confirm and tidy
 
-- `gh pr view <n> --json state,mergeCommit --jq '{state, sha: .mergeCommit.oid}'` must say `MERGED`.
+- The `gh pr view` after the merge must say `MERGED`.
 - Move the card to `done` with the tracker adapter, unless the merge already closed it and its adapter has
   nothing left to do.
 - Remove the card's worktree if dialed made one, and tell the user the merge commit.

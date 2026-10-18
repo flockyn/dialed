@@ -46,6 +46,17 @@ items whose status field equals the state's `name`, and whose `labels` include t
 is set. Each item carries `id` (the item id), `content.number`, `content.repository`, `content.url`,
 `labels` and `linked pull requests`.
 
+**List the ready cards with their open blockers,** in one command (`<field>` lowercased, as above):
+
+```sh
+gh project item-list <number> --owner <owner> --format json --limit 1000 \
+  --jq '.items[] | select(.<field> == "<ready name>") | "\(.id) \(.content.repository) \(.content.number) \(.content.title)"' |
+while read -r id repo n title; do
+  echo "#$n $title (item $id) blocked by: $(gh api "repos/$repo/issues/$n/dependencies/blocked_by" \
+    --jq '[.[] | select(.state == "open") | "#\(.number)"] | join(" ")')"
+done
+```
+
 **Move a card.**
 
 ```sh

@@ -13,8 +13,9 @@ description: Pick and start the next card: resume work in progress, respect the 
 2. **Resume first:** a card already in `doing` is shown and offered before any new one.
 3. **Review cap:** when `reviewCap` is set and the whole team's `review` cards reach it, stop, list them
    and suggest reviewing those first.
-4. **Candidates:** the cards in `ready`, minus each whose blockers are not all done (the adapter's "Read
-   a card's blockers"); say which were dropped and why.
+4. **Candidates:** the cards in `ready`, minus each whose blockers are not all done; say which were
+   dropped and why. Use the adapter's "List the ready cards with their open blockers" when it has one,
+   else "List cards in a state" and "Read a card's blockers".
 5. **Order:** by `tracker.priorityField` when set (its option order; no value last), then oldest first.
    Show the top five, one line each: id, title, priority.
 6. **Choose:** wait for the user; "the next one" is the top card. Never pick unasked.

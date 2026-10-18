@@ -43,6 +43,17 @@ For `done`, list `--state closed` without a state label. Oldest first, unless th
 Lists lag a few seconds behind an edit, so confirm a move by reading the card itself:
 `gh issue view <n> -R <owner/repo> --json labels,state`.
 
+**List the ready cards with their open blockers,** in one command per repository:
+
+```sh
+gh issue list -R <owner/repo> --state open --label "<ready label>" --limit 1000 --json number,title \
+  --jq '.[] | "\(.number) \(.title)"' |
+while read -r n title; do
+  echo "#$n $title blocked by: $(gh api "repos/<owner/repo>/issues/$n/dependencies/blocked_by" \
+    --jq '[.[] | select(.state == "open") | "#\(.number)"] | join(" ")')"
+done
+```
+
 **Move a card.** Swap the state label:
 
 ```sh
