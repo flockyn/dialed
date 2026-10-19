@@ -33,8 +33,9 @@ so far; follow them, and record new ones here when they are made.
 - The `SessionStart` hook prints the settings and the tracker's Operations after `using-dialed`, which no
   longer lists the skills (their descriptions do), so the first step spends no turn reading them.
 - Text only some setups need stays out of the skills: the `SessionStart` hook prints
-  `using-dialed/host-none.md` with `host: none` and `using-dialed/workspace.md` with `workspace`, and an
-  adapter's More operations (create, mark blocked, comment) are read from its file when a step needs them.
+  `using-dialed/reference/host-none.md` with `host: none` and `using-dialed/reference/workspace.md` with
+  `workspace`, and an adapter's More operations (create, mark blocked, comment) are read from its file
+  when a step needs them.
 - Checks are not rerun on a tree they already passed on: `verify` reuses a green run with nothing changed
   since, and `merge` skips its trial when the base has not moved past the checked head.
 - `using-dialed` is loaded by a `SessionStart` hook that prints its body inside a dialed project, on
@@ -51,6 +52,9 @@ so far; follow them, and record new ones here when they are made.
 - With `github-projects`, `trackers/github-projects.sh` lists the board and moves a card with the ids from the settings
   and confirms it, so a move is one short command; Claude's own commands are output, the dearest tokens.
   The raw commands stay under the adapter's More operations. `scripts/ci-board.sh` tests it.
+- A section only some runs need goes in the skill's `reference/`, linked one level deep from its
+  `SKILL.md` (worktree ports, sync's board update), so it costs nothing until read. Text every run needs
+  stays in the body: moving it would cost a read each time.
 - A script used by one skill lives in that skill's `scripts/` (`${CLAUDE_SKILL_DIR}`), and an adapter's
   next to it in `trackers/`. Never a plugin `bin/`: its files go on every user's `PATH`, and claude.ai
   and Cowork do not install a plugin that has one.

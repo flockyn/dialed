@@ -31,8 +31,8 @@ if [ -f "$dir/.claude/dialed.local.json" ]; then
 fi
 # Notes only for the setups that need them, so a single repository on GitHub carries neither.
 settings=$(cat "$dir/.claude/dialed.json")
-[[ $settings =~ \"host\":\ *\"none\" ]] && { printf '\n'; cat "$plugin/skills/using-dialed/host-none.md"; }
-[[ $settings =~ \"workspace\": ]] && { printf '\n'; cat "$plugin/skills/using-dialed/workspace.md"; }
+[[ $settings =~ \"host\":\ *\"none\" ]] && { printf '\n'; cat "$plugin/skills/using-dialed/reference/host-none.md"; }
+[[ $settings =~ \"workspace\": ]] && { printf '\n'; cat "$plugin/skills/using-dialed/reference/workspace.md"; }
 type=$(sed -n 's/.*"type": *"\([a-z-]*\)".*/\1/p' "$dir/.claude/dialed.json" | head -1)
 adapter="$plugin/trackers/$type.md"
 if [ -n "$type" ] && [ -f "$adapter" ]; then

@@ -6,8 +6,8 @@ description: Make or remove a card's worktree, branch and ports. Use with worktr
 # Worktree
 
 Settings come from `worktrees` in `.claude/dialed.json`: `dir` (relative to the settings root) and, when
-ports are wanted, `portBase` and `portStep`. In a workspace, run each git command as `git -C <repo>` in
-every repository the card touches, with worktree paths relative to that repository (`../<dir>/...`).
+ports are wanted, `portBase` and `portStep`. A workspace follows the workspace note the session start
+printed.
 
 ## Create
 
@@ -20,8 +20,7 @@ every repository the card touches, with worktree paths relative to that reposito
 3. **Without `worktrees` in settings,** the user works in the current checkout: stop if `git status
    --porcelain` shows changes, otherwise `git fetch origin <base>` and `git switch --no-track -c <branch>
    origin/<base>` (the local `<base>` with `host: none`). Say no worktree was made, and stop here.
-4. **Workspace:** ask which repositories the card touches. Each gets a worktree on the same branch, at
-   `<dir>/<card id>-<slug>/<repo>`; a single repository's goes at `<dir>/<card id>-<slug>`.
+4. **Path:** `<dir>/<card id>-<slug>` (in a workspace, `/<repo>` under it, per the workspace note).
 5. **Ignore the directory:** when `<dir>` is inside a repository, make sure its `.gitignore` has `/<dir>/`.
 6. **Add the worktree** from the latest base (the local `<base>` with `host: none`, no fetch):
 
@@ -30,17 +29,7 @@ git fetch origin <base>
 git worktree add --no-track -b <branch> <dir>/<card id>-<slug> origin/<base>
 ```
 
-7. **Ports, only when `portBase` is set:** the slot is the lowest number from 0 that no dialed branch holds,
-   checked in every repository of the workspace. Record it on the branch, the same slot in each repository:
-
-```sh
-git config --get-regexp '^branch\..*\.dialedslot$'
-git config branch.<branch>.dialedslot <slot>
-```
-
-   An empty list means slot 0. The block is `portBase + slot * portStep` to that plus `portStep - 1`.
-   Tell the user the range, and, when the project's docs name the variable its ports come from (such as
-   `PORT` in `.env.example`), how to set it there. Write no env file yourself.
+7. **Ports,** only when `portBase` is set: see [reference/ports.md](reference/ports.md).
 8. **Install dependencies** in the worktree the way the project's docs say, only when the checks need them.
    Run nothing else.
 9. End by saying where the worktree is, its branch and port range, and that the card's work happens there.

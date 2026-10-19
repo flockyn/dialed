@@ -27,4 +27,5 @@ and its test fails before the fix is written. `design` when the approach is open
 something fails, `review` when asked. The settings, setup notes and the tracker's Operations follow:
 never read them again.
 
-With `host: none`, see [host-none.md](host-none.md); with `workspace` set, [workspace.md](workspace.md).
+With `host: none`, see [reference/host-none.md](reference/host-none.md); with `workspace` set,
+[reference/workspace.md](reference/workspace.md).
