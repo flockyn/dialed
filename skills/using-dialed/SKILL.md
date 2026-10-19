@@ -23,6 +23,6 @@ Dialed takes a tracker card to a verified merge, one skill per step. `init` is t
 
 `pick` → `worktree` (with `worktrees` set) → `plan` → `tdd` → `verify` → `raise` → `merge`, also when
 asked for the whole way, never skipped because the change looks small: a clear fix still loads `tdd`,
-and its test fails before the fix is written. `design` when the approach is
-open, `debug` when something fails, `review` when asked. The settings, setup notes and the tracker's
-Operations follow: never read them again.
+and its test fails before the fix is written. `design` when the approach is open, `debug` when
+something fails, `review` when asked. The settings, setup notes and the tracker's Operations follow:
+never read them again.
