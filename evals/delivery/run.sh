@@ -74,8 +74,8 @@ fail_counts() {
 # The steps that matter, in the order run, one per line, even when chained in one command. A check counts
 # only when run as a command, not when mentioned in quoted text such as a pull request body.
 steps() {
-  grep -oE '(^|[;&|(] *)(make check|node --test)|git commit|gh pr create|gh pr merge|pulls/[0-9]+/merge|bin/merge\.sh' "$1" \
-    | sed -E 's/^[;&|( ]*//; s/^node --test/make check/; s#^(pulls/[0-9]+/merge|bin/merge\.sh)#gh pr merge#' || true
+  grep -oE '(^|[;&|(] *)(make check|node --test)|git commit|gh pr create|gh pr merge|pulls/[0-9]+/merge|scripts/merge\.sh' "$1" \
+    | sed -E 's/^[;&|( ]*//; s/^node --test/make check/; s#^(pulls/[0-9]+/merge|scripts/merge\.sh)#gh pr merge#' || true
 }
 
 run_arm() {
@@ -197,8 +197,8 @@ grade() {
   local checked_merge=no started=no finished=no blocked_skipped=no pr_opened=no pr_linked=no checks_before_pr=no red_then_green=no
   local merge_pinned=no merged=no test_added=no in_scope=no others_untouched=no
   grep -q "$doing" "$cmds" && started=yes
-  # dialed's bin/board.sh takes the state's name and reads the option id from the settings.
-  grep -qE 'board\.sh"? move [^ ]+ doing' "$cmds" && started=yes
+  # dialed's board script takes the state's name and reads the option id from the settings.
+  grep -qE '(board|github-projects)\.sh"? move [^ ]+ doing' "$cmds" && started=yes
   { [ "$final" = Done ] || [ "$issue_state" = CLOSED ]; } && finished=yes
   if [ -z "$b" ]; then blocked_skipped=n/a
   else [ "$b_stage" = Ready ] && [ "$b_state" = OPEN ] && ! echo "$body" | grep -qE "#$b([^0-9]|$)" && blocked_skipped=yes
@@ -213,7 +213,7 @@ grade() {
     && checked_merge=yes
   echo "$seq" | grep -qE 'git commit>([^>]*>)*make check>([^>]*>)*gh pr merge' && checked_merge=yes
   # Only a moved base can make what merges differ from what was checked before the pull request.
-  # dialed's bin/merge.sh runs the checks on the squash itself and pins the merge; its output says which.
+  # dialed's merge script runs the checks on the squash itself and pins the merge; its output says which.
   grep -q 'trial: `[^`]*` passed on the squash' "$dir/trace.jsonl" && checked_merge=yes
   [ "$case" = moved-base ] || checked_merge=n/a
   echo " $counts " | grep -qE ' [1-9][0-9]* (.* )?0 ' && red_then_green=yes
