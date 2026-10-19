@@ -55,9 +55,14 @@ if git merge-base --is-ancestor "origin/$base" "$sha" && [ -n "$checked" ] && [[
 else
   trial=$(mktemp -d)/trial
   git worktree add -q --detach "$trial" "origin/$base" || stop "cannot make the trial worktree"
-  if ! git -C "$trial" merge -q --squash "$sha" > /dev/null 2>&1; then
+  # A squash that is not a fast-forward needs a committer identity although nothing is committed; the
+  # trial is thrown away, so a placeholder stands in only where none is configured.
+  ident=()
+  git config user.email > /dev/null || ident=(-c user.name=dialed -c user.email=dialed@localhost)
+  if ! out=$(git -C "$trial" ${ident[@]+"${ident[@]}"} merge -q --squash "$sha" 2>&1); then
     git worktree remove --force "$trial"
-    stop "the squash conflicts with origin/$base: update the branch first"
+    printf '%s' "$out" | grep -q CONFLICT && stop "the squash conflicts with origin/$base: update the branch first"
+    stop "the trial squash failed: $(printf '%s' "$out" | grep -v '^$' | tail -1)"
   fi
   log=$(cd "$trial" && bash -c "$checks" 2>&1)
   rc=$?
