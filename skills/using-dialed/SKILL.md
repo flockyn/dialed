@@ -22,9 +22,9 @@ is the user's; suggest `/dialed:init` when `.claude/dialed.json` is missing.
 
 ## Flow
 
-`pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`, also when asked for the whole way
-at once, and never skipped because the change looks small: a clear fix still loads `tdd`. A step that
-does not apply is skipped by its own skill. `design` before `plan` when the approach is open, `debug`
+`pick` → `worktree` (only with `worktrees` set) → `plan` → `tdd` → `verify` → `raise` → `merge`, also
+when asked for the whole way at once, and never skipped because the change looks small: a clear fix still
+loads `tdd`. A step that does not apply is skipped by its own skill. `design` before `plan` when the approach is open, `debug`
 when something fails, `review` when asked, `merge` only once the user said so.
 
 - **No code host, merge allowed:** skip `raise` and `merge`. Once `verify` passes on a base that has not

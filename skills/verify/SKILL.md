@@ -5,62 +5,33 @@ description: Prove a card is done: run the checks, hold the diff against its poi
 
 # Verify
 
-Evidence, not a summary. When a dedicated verification skill is installed, prefer it, then report the
-same block as step 5.
+Evidence, not a summary. Prefer a dedicated verification skill when one is installed, then report as in 4.
 
-## 1. Find where and what
-
-- **Where:** the card's worktree (from `worktree`), or the current checkout when there is none. In a
-  workspace, every repository the card touched.
-- **The card:** its id is in the branch name (`feat/42-invoice-csv` is card 42). Read it with the adapter
-  for `tracker.type` at `${CLAUDE_PLUGIN_ROOT}/trackers/<type>.md` ("Read a card").
-- **The checks:** `checks` in `.claude/dialed.json`: a string for a single repo, or an object keyed by
-  repository path in a workspace (`{ "api": "make check" }` runs `make check` in `api`'s worktree).
-- When `checks` is missing, or has no entry for a repository, say so and suggest `/dialed:init`. Never
-  guess a command.
-- **The base:** found as `worktree` finds it.
-
-## 2. Run the checks
-
-- Run each command for real in its repository, and note its exit code.
-- Report the command, pass or fail, and on failure only the failing part of the output (the failing test
-  and its message, the first errors), not the whole log.
-- A run that stopped early, timed out or was cut short is not a pass. Never report a run you did not do.
-- A full green run earlier in this session counts when nothing changed since: same commit, no edits.
-  Report that run and say so, instead of running it again.
-- Never skip a failing check, weaken it, or edit a test to make it pass. Fixing the code is a new step;
-  verify again after it.
-
-## 3. Hold the change against the card
-
-```sh
-git diff --stat origin/<base>...HEAD
-git diff origin/<base>...HEAD
-```
-
-Use the local `<base>` with `host: none`.
-
-- Each acceptance point in the card: met, with where (file or test), or not met.
-- A card without clear points: say so, and check against its title and body instead.
-- Changes the card did not ask for are out of scope: name each one.
-
-## 4. Check the working tree
-
-- `git status --porcelain` is empty, or each leftover is explained (a build output the `.gitignore`
-  misses, for example). Uncommitted work is not in the diff above, so it is not verified yet.
-- The diff holds no debug output (`console.log`, `print`, `dbg!`, `var_dump`), no commented-out code and
-  no stray `TODO` added by this work.
-
-## 5. Report
+1. **Where and what:** the card's worktree, or the current checkout (every repository the card touched in
+   a workspace). The card by the id in the branch name ("Read a card"). The base as `worktree` finds it.
+   `checks` from the settings: a string, or keyed by repository path in a workspace (`{ "api": "make
+   check" }` runs in `api`). Missing, or no entry for a repository: say so, suggest `/dialed:init`, never
+   guess a command.
+2. **Checks:** run each for real and note its exit code. Report the command, pass or fail, and on failure
+   only the failing part (the test and its message, the first errors). A run stopped early, timed out or
+   cut short is not a pass; never report a run not done. A full green run earlier in this session with
+   nothing changed since (same commit, no edits) counts: report it and say so. Never skip, weaken or edit
+   a test to pass; a fix is a new step, then verify again.
+3. **Diff and tree,** in one command: `git diff --stat origin/<base>...HEAD; git diff origin/<base>...HEAD;
+   git status --porcelain` (the local `<base>` with `host: none`).
+   - Each point of the card met, with where (file or test), or not met. No clear points: say so and check
+     the title and body. Name each change the card did not ask for: it is out of scope.
+   - The tree is clean or each leftover is explained; uncommitted work is not verified. No debug output
+     (`console.log`, `print`, `dbg!`, `var_dump`), commented-out code or stray `TODO` added.
+4. **Report:**
 
 ```markdown
 **Verify · #42 Export invoices as CSV** at `a1b2c3d`
-- **Checks:** `make check` failed: `invoice_csv_test: totals: want 12.50, got 12.5`
-- **Card:** one row per invoice: met (`invoices/csv.go`, `TestOneRowPerInvoice`) ·
-  totals use two decimals: not met
-- **Leftovers:** `git status` clean; a `fmt.Println` in `invoices/csv.go:31`
-- **Result:** not ready: fix the totals format and remove the print, then verify again
+- **Checks:** `make check` failed: `totals: want 12.50, got 12.5`
+- **Card:** one row per invoice: met (`TestOneRowPerInvoice`) · totals use two decimals: not met
+- **Leftovers:** clean, but a `fmt.Println` in `invoices/csv.go:31`
+- **Result:** not ready: fix the totals, remove the print, then verify again
 ```
 
-Only all checks passed, all points met and no unexplained leftovers lets the caller go on (`raise`, or
-calling the card done). Otherwise say what is missing and stop.
+Only all checks passed, all points met and no unexplained leftovers lets `raise` or "done" go on;
+otherwise say what is missing and stop.
