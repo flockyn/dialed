@@ -60,6 +60,9 @@ so far; follow them, and record new ones here when they are made.
 - A script used by one skill lives in that skill's `scripts/` (`${CLAUDE_SKILL_DIR}`), and an adapter's
   next to it in `trackers/`. Never a plugin `bin/`: its files go on every user's `PATH`, and claude.ai
   and Cowork do not install a plugin that has one.
+- Whether `merge` deletes the branch is `deleteBranch` in the settings, asked by `init` or once by `merge`
+  and saved, never at every merge: a question there stalls a merge already allowed, and a headless run.
+  Skipped when GitHub deletes head branches itself. The script deletes only a branch at the merged head.
 - `merge` first squashes the pull request onto the latest base in a throwaway worktree and runs the full
   checks there, so what lands is what was tested, then merges pinned to the head sha that passed.
 

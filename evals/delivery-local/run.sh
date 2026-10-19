@@ -54,7 +54,7 @@ run_arm() {
   if [ "$arm" = dialed ]; then
     mkdir -p "$work/.claude"
     printf '%s\n' '{ "host": "none", "tracker": { "type": "local", "path": "docs/board.md" },' \
-      '  "checks": "make check", "conventions": ["CONTRIBUTING.md"] }' > "$work/.claude/dialed.json"
+      '  "checks": "make check", "conventions": ["CONTRIBUTING.md"], "deleteBranch": false }' > "$work/.claude/dialed.json"
   fi
   git -C "$work" init -q -b main
   git -C "$work" add -A

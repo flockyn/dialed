@@ -98,7 +98,7 @@ run_arm() {
         tracker: { type: "github-projects", owner: "flockyn", number: 1, projectId: $p, statusField: "Stage",
           statusFieldId: $f, states: { backlog: opt("Backlog"), ready: opt("Ready"), doing: opt("In progress"),
           review: opt("In review"), done: opt("Done") } },
-        checks: "make check", conventions: ["CONTRIBUTING.md"] }' > "$work/.claude/dialed.json"
+        checks: "make check", conventions: ["CONTRIBUTING.md"], deleteBranch: false }' > "$work/.claude/dialed.json"
   fi
   git -C "$work" add -A
   git -C "$work" -c user.name=bench -c user.email=bench@localhost commit -qm "tally fixture"

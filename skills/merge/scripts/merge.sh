@@ -5,22 +5,25 @@
 # that passed. Run it from the repository; it prints one line per step and stops, merging nothing, at the
 # first that fails.
 #
-#   merge.sh <pr number> --checks "<checks command>" [--checked <sha>] [--subject "<subject>"]
+#   merge.sh <pr number> --checks "<checks command>" [--checked <sha>] [--subject "<subject>"] [--delete-branch]
 #
 # --checked is the head the full checks passed on in this session; with an unmoved base it skips the trial.
+# --delete-branch then deletes the pull request's branch on origin and locally, each only while it holds
+# nothing beyond the merged head, and keeps a local branch that a worktree has checked out.
 set -uo pipefail
 
 stop() { echo "stop: $*"; exit 1; }
 
 n=${1:-}
-[[ $n =~ ^[0-9]+$ ]] || { echo "usage: merge.sh <pr number> --checks \"<command>\" [--checked <sha>] [--subject \"<subject>\"]"; exit 2; }
+[[ $n =~ ^[0-9]+$ ]] || { echo "usage: merge.sh <pr number> --checks \"<command>\" [--checked <sha>] [--subject \"<subject>\"] [--delete-branch]"; exit 2; }
 shift
-checks="" checked="" subject=""
+checks="" checked="" subject="" delete=""
 while [ $# -gt 0 ]; do
   case $1 in
     --checks) checks=${2:-}; shift 2 ;;
     --checked) checked=${2:-}; shift 2 ;;
     --subject) subject=${2:-}; shift 2 ;;
+    --delete-branch) delete=1; shift ;;
     *) echo "unknown option: $1"; exit 2 ;;
   esac
 done
@@ -28,10 +31,10 @@ done
 
 # GitHub computes mergeable after a push, so UNKNOWN is read again a few times.
 for try in 1 2 3 4 5; do
-  pr=$(gh pr view "$n" --json headRefOid,baseRefName,isDraft,mergeable,reviewDecision,title \
-    --jq '[.headRefOid, .baseRefName, .isDraft, .mergeable, (.reviewDecision // "" | if . == "" then "NONE" else . end), .title] | join("\t")') \
+  pr=$(gh pr view "$n" --json headRefOid,baseRefName,isDraft,mergeable,reviewDecision,headRefName,title \
+    --jq '[.headRefOid, .baseRefName, .isDraft, .mergeable, (.reviewDecision // "" | if . == "" then "NONE" else . end), .headRefName, .title] | join("\t")') \
     || stop "cannot read pull request #$n"
-  IFS=$'\t' read -r sha base draft mergeable review title <<< "$pr"
+  IFS=$'\t' read -r sha base draft mergeable review head title <<< "$pr"
   [ "$mergeable" = UNKNOWN ] && [ "$try" -lt 5 ] && { sleep 2; continue; }
   break
 done
@@ -77,3 +80,25 @@ gh pr merge "$n" --squash --match-head-commit "$sha" --subject "${subject:-$titl
 state=$(gh pr view "$n" --json state,mergeCommit --jq '"\(.state) \(.mergeCommit.oid)"')
 [ "${state%% *}" = MERGED ] || stop "#$n is $state after the merge"
 echo "merged: #$n at ${state#* }, pinned to $sha"
+
+[ -n "$delete" ] || exit 0
+# The merge has landed, so a branch that cannot go is reported and kept, never a failure.
+remote=$(git ls-remote origin "refs/heads/$head" | cut -f1)
+if [ -z "$remote" ]; then
+  echo "branch: $head is already gone on origin"
+elif [ "$remote" != "$sha" ]; then
+  echo "branch: kept $head on origin, it is not the merged head"
+elif git push -q origin --delete "$head"; then
+  echo "branch: deleted $head on origin"
+else
+  echo "branch: could not delete $head on origin"
+fi
+if git show-ref -q --verify "refs/heads/$head"; then
+  if git worktree list --porcelain | grep -qx "branch refs/heads/$head"; then
+    echo "branch: kept $head locally, a worktree has it checked out"
+  elif ! git merge-base --is-ancestor "refs/heads/$head" "$sha"; then
+    echo "branch: kept $head locally, it has commits the merge does not"
+  else
+    git branch -q -D "$head" && echo "branch: deleted $head locally"
+  fi
+fi

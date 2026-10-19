@@ -37,13 +37,13 @@ g switch -q -c feat/3-two-decimals
 echo 10.00 > total
 g commit -qam "two decimals"
 sha=$(git rev-parse HEAD)
-git push -q origin "HEAD:refs/pull/7/head"
+git push -q origin "HEAD:refs/pull/7/head" HEAD:feat/3-two-decimals
 g switch -q --detach
 
 # reset <draft> <mergeable> <review> <failing checks>: a fresh fake state for one case.
 reset() {
   rm -f "$fake/merged" "$fake/head"
-  printf '%s\tmain\t%s\t%s\t%s\tShow totals with two decimals\n' "$sha" "$1" "$2" "$3" > "$fake/view"
+  printf '%s\tmain\t%s\t%s\t%s\tfeat/3-two-decimals\tShow totals with two decimals\n' "$sha" "$1" "$2" "$3" > "$fake/view"
   printf '%s' "${4:-}" > "$fake/checks"
 }
 # case_ <merged|stopped> <expected output> <merge.sh arguments...>
@@ -72,6 +72,21 @@ reset false MERGEABLE NONE;         case_ merged "trial: skipped" 7 --checks "fa
 reset false MERGEABLE NONE;         case_ merged "passed on the squash" 7 --checks "make check"
 grep -q -- '--subject Show totals with two decimals (#7)' "$fake/merged" || fail "subject not taken from the title"
 echo "ok: subject from the title"
+git ls-remote --exit-code origin feat/3-two-decimals > /dev/null && git show-ref -q --verify refs/heads/feat/3-two-decimals \
+  || fail "the branch was deleted without --delete-branch"
+echo "ok: branch kept without --delete-branch"
+
+# --delete-branch: kept locally while a worktree has it, then deleted; already gone on origin the second time.
+g worktree add -q "$work/wt" feat/3-two-decimals
+reset false MERGEABLE NONE;         case_ merged "kept feat/3-two-decimals locally, a worktree" 7 --checks "make check" --delete-branch
+! git ls-remote --exit-code origin feat/3-two-decimals > /dev/null || fail "the branch is still on origin"
+echo "ok: branch deleted on origin"
+git worktree remove "$work/wt"
+reset false MERGEABLE NONE;         case_ merged "deleted feat/3-two-decimals locally" 7 --checks "make check" --delete-branch
+! git show-ref -q --verify refs/heads/feat/3-two-decimals || fail "the local branch is still there"
+grep -q "already gone on origin" <<< "$(FAKE=$fake PATH="$fake/bin:$PATH" bash "$root/skills/merge/scripts/merge.sh" 7 --checks "make check" --delete-branch 2>&1)" \
+  || fail "a branch already gone on origin was not reported"
+echo "ok: a branch already gone is reported"
 
 # The base moves: a commit on main the branch lacks. The trial now runs, even with --checked.
 g switch -q main 2> /dev/null || g switch -q -c main origin/main
