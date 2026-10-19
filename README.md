@@ -81,11 +81,11 @@ command, `/dialed:<name>`, if you want one directly.
 | [`worktree`](skills/worktree/SKILL.md) | A card was just picked, or merged | Makes or removes a card's worktree, branch and port block |
 | [`design`](skills/design/SKILL.md) | A card's approach is a real choice | Gives two or three options, recommends one, records the decision |
 | [`plan`](skills/plan/SKILL.md) | Before writing a card's code | Breaks it into small steps, each with the check that proves it |
-| [`tdd`](skills/tdd/SKILL.md) | Writing code with behaviour to test | Builds each point test-first with the project's own framework |
+| [`tdd`](skills/tdd/SKILL.md) | Writing code with behaviour to test | Builds each point test-first with the project's own framework, then runs Claude Code's `/simplify` on the diff |
 | [`debug`](skills/debug/SKILL.md) | A test, check or command fails | Reproduces, tests one hypothesis at a time, fixes the root cause |
 | [`verify`](skills/verify/SKILL.md) | Before calling a card done | Runs the checks, holds the diff against the card, checks for leftovers |
 | [`raise`](skills/raise/SKILL.md) | The card is verified | Pushes and opens the pull request, linked to the card |
-| [`review`](skills/review/SKILL.md) | You ask for a review | Reviews against the card and conventions, findings by severity |
+| [`review`](skills/review/SKILL.md) | You ask for a review | Reviews against the card and conventions, findings by severity, using Claude Code's `/code-review` when present |
 | [`sync`](skills/sync/SKILL.md) | The base moved, or the board is out of step | Updates the branch, and lists board moves for your OK |
 | [`merge`](skills/merge/SKILL.md) | You say to merge | Trials the squash on the latest base, merges pinned to that commit, deletes the branch if set to |
 | [`handoff`](skills/handoff/SKILL.md) | The context passes the handoff point | Writes a note at a clean point so a fresh session carries on |
