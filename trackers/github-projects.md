@@ -39,8 +39,8 @@ Settings in `tracker`:
 card**, each in one command that reads the ids from the settings and confirms the move:
 
 ```sh
-bash "${CLAUDE_PLUGIN_ROOT}/bin/board.sh" list
-bash "${CLAUDE_PLUGIN_ROOT}/bin/board.sh" move <item id> <backlog|ready|doing|review|done>
+bash "${CLAUDE_PLUGIN_ROOT}/trackers/github-projects.sh" list
+bash "${CLAUDE_PLUGIN_ROOT}/trackers/github-projects.sh" move <item id> <backlog|ready|doing|review|done>
 ```
 
 **Read a card.** With its comments, where a design decision may be:

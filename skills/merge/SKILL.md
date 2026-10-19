@@ -12,7 +12,7 @@ blocks `gh pr merge` without `--match-head-commit`; never work around it with th
    needs one:
 
 ```sh
-bash "${CLAUDE_PLUGIN_ROOT}/bin/merge.sh" <n> --checks "<checks>" [--checked <sha>] && <move to done>
+bash "${CLAUDE_SKILL_DIR}/scripts/merge.sh" <n> --checks "<checks>" [--checked <sha>] && <move to done>
 ```
 
    - `--checks`: the settings' `checks`, with dependencies installed first as the project does.

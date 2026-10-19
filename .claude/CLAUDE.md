@@ -46,11 +46,14 @@ so far; follow them, and record new ones here when they are made.
   for more than starting, loads the remaining steps' skills together in one turn instead of one per turn.
 - `merge` stays loadable by Claude: if it were user-only, a merge asked for in plain words would skip its
   checklist. The guard is a hook that blocks `gh pr merge` without `--match-head-commit <sha>`.
-- On GitHub, `merge` runs `bin/merge.sh`, which does the whole checklist in one command and pins the merge
+- On GitHub, `merge` runs its `scripts/merge.sh`, which does the whole checklist in one command and pins the merge
   itself; `scripts/ci-merge.sh` tests it with a fake `gh`. The skill was the longest text and the most turns.
-- With `github-projects`, `bin/board.sh` lists the board and moves a card with the ids from the settings
+- With `github-projects`, `trackers/github-projects.sh` lists the board and moves a card with the ids from the settings
   and confirms it, so a move is one short command; Claude's own commands are output, the dearest tokens.
   The raw commands stay under the adapter's More operations. `scripts/ci-board.sh` tests it.
+- A script used by one skill lives in that skill's `scripts/` (`${CLAUDE_SKILL_DIR}`), and an adapter's
+  next to it in `trackers/`. Never a plugin `bin/`: its files go on every user's `PATH`, and claude.ai
+  and Cowork do not install a plugin that has one.
 - `merge` first squashes the pull request onto the latest base in a throwaway worktree and runs the full
   checks there, so what lands is what was tested, then merges pinned to the head sha that passed.
 

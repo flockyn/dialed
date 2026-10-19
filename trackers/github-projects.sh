@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The github-projects board in one short command each, with the ids read from .claude/dialed.json, so a
-# step writes `board.sh move <item> doing` instead of the edit and the query that confirms it.
+# step writes `github-projects.sh move <item> doing` instead of the edit and the query that confirms it.
 #
-#   board.sh list                     the cards in doing and review, then the ready ones with open blockers
-#   board.sh move <item id> <state>   to backlog, ready, doing, review or done, confirmed by reading the item
+#   github-projects.sh list                     the cards in doing and review, then the ready ones with open blockers
+#   github-projects.sh move <item id> <state>   to backlog, ready, doing, review or done, confirmed by reading the item
 #
 # Lists follow the owner label in .claude/dialed.local.json, except review, which counts the whole team.
 set -uo pipefail
@@ -29,7 +29,7 @@ state() {
   [ -n "${name:-}" ] && [ -n "${opt:-}" ] && printf '%s\t%s' "$name" "$opt"
 }
 
-[ "$(str type)" = github-projects ] || stop "board.sh is for the github-projects tracker; use the adapter's Operations"
+[ "$(str type)" = github-projects ] || stop "github-projects.sh is for the github-projects tracker; use the adapter's Operations"
 owner=$(str owner)
 re='"number": *([0-9]+)'; [[ $settings =~ $re ]] && number=${BASH_REMATCH[1]}
 [ -n "$owner" ] && [ -n "${number:-}" ] || stop "tracker.owner or tracker.number is missing: run /dialed:init"
@@ -74,7 +74,7 @@ case ${1:-} in
     ;;
   move)
     item=${2:-} key=${3:-}
-    [ -n "$item" ] && [ -n "$key" ] || stop "usage: board.sh move <item id> <backlog|ready|doing|review|done>"
+    [ -n "$item" ] && [ -n "$key" ] || stop "usage: github-projects.sh move <item id> <backlog|ready|doing|review|done>"
     IFS=$'\t' read -r name opt <<< "$(state "$key")"
     [ -n "${opt:-}" ] || stop "no state $key in the settings"
     field=$(str statusField)
@@ -87,5 +87,5 @@ case ${1:-} in
     [ "$now" = "$name" ] || stop "$item is in \"$now\", not \"$name\""
     echo "moved: $item is in $name"
     ;;
-  *) echo "usage: board.sh list | board.sh move <item id> <backlog|ready|doing|review|done>"; exit 2 ;;
+  *) echo "usage: github-projects.sh list | github-projects.sh move <item id> <backlog|ready|doing|review|done>"; exit 2 ;;
 esac

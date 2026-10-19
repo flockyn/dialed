@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs bin/merge.sh against a throwaway origin and a fake gh that answers from files; needs no account.
+# Runs skills/merge/scripts/merge.sh against a throwaway origin and a fake gh that answers from files; needs no account.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -52,7 +52,7 @@ case_() {
   shift 2
   # With no git identity, as on a CI runner: the trial squash must not need one.
   out=$(FAKE=$fake PATH="$fake/bin:$PATH" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=1 \
-    GIT_CONFIG_KEY_0=user.useConfigOnly GIT_CONFIG_VALUE_0=true bash "$root/bin/merge.sh" "$@" 2>&1) || true
+    GIT_CONFIG_KEY_0=user.useConfigOnly GIT_CONFIG_VALUE_0=true bash "$root/skills/merge/scripts/merge.sh" "$@" 2>&1) || true
   printf '%s' "$out" | grep -qF -- "$expect" || fail "$*: expected \"$expect\" in: $out"
   if [ "$want" = merged ]; then
     grep -q -- "--match-head-commit $sha" "$fake/merged" 2> /dev/null || fail "$*: not merged pinned to $sha: $out"

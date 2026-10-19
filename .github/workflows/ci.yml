@@ -50,7 +50,7 @@ jobs:
         run: |
           touched=false
           if [ "$EVENT" = pull_request ] &&
-            git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|hooks/|bin/|scripts/|\.github/)'; then
+            git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|skills/[^/]+/scripts/|hooks/|scripts/|\.github/)'; then
             touched=true
           fi
           if [ "$ALL_SYSTEMS" = true ]; then

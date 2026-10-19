@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs bin/board.sh with made-up settings and a fake gh that answers from files; needs no account.
+# Runs trackers/github-projects.sh with made-up settings and a fake gh answering from files; no account.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -45,7 +45,7 @@ t=$'\t'
 } > "$fake/items"
 echo "#12" > "$fake/blocked-13"
 
-run() { (cd "$proj/deep" && FAKE=$fake PATH="$fake/bin:$PATH" bash "$root/bin/board.sh" "$@" 2>&1) || true; }
+run() { (cd "$proj/deep" && FAKE=$fake PATH="$fake/bin:$PATH" bash "$root/trackers/github-projects.sh" "$@" 2>&1) || true; }
 expect() { printf '%s' "$2" | grep -qF -- "$3" || fail "$1: expected \"$3\" in: $2"; echo "ok: $1"; }
 
 echo "::group::board"
@@ -69,10 +69,10 @@ expect "move uses the settings' ids" "$(cat "$fake/edited")" \
 echo "Ready" > "$fake/now"
 expect "move not taken" "$(run move I12 doing)" "stop: I12 is in \"Ready\", not \"In progress\""
 expect "unknown state" "$(run move I12 later)" "stop: no state later in the settings"
-expect "move needs both" "$(run move I12)" "usage: board.sh move"
+expect "move needs both" "$(run move I12)" "usage: github-projects.sh move"
 
 sed -i.bak 's/github-projects/github-issues/' "$proj/.claude/dialed.json"
-expect "other trackers" "$(run list)" "board.sh is for the github-projects tracker"
+expect "other trackers" "$(run list)" "github-projects.sh is for the github-projects tracker"
 rm -r "$proj/.claude"
 expect "no settings" "$(run list)" "no .claude/dialed.json here or above"
 echo "::endgroup::"
