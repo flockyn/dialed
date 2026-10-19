@@ -1,6 +1,6 @@
 ---
 name: using-dialed
-description: The dialed rules and flow, loaded at session start.
+description: Delivers tracker cards with dialed's rules and step order. Use in a project with .claude/dialed.json, before any card work.
 user-invocable: false
 ---
 
@@ -26,3 +26,5 @@ asked for the whole way, never skipped because the change looks small: a clear f
 and its test fails before the fix is written. `design` when the approach is open, `debug` when
 something fails, `review` when asked. The settings, setup notes and the tracker's Operations follow:
 never read them again.
+
+With `host: none`, see [host-none.md](host-none.md); with `workspace` set, [workspace.md](workspace.md).

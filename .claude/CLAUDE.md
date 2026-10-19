@@ -21,7 +21,7 @@ so far; follow them, and record new ones here when they are made.
 
 ## Who can trigger a skill
 
-- `using-dialed` is Claude-only (`user-invocable: false` once it is loaded by a hook).
+- `using-dialed` is Claude-only (`user-invocable: false`, a static field: off the `/` menu, still loadable).
 - `init` is user-only (`disable-model-invocation: true`).
 - A card of three points or fewer in one module gets its steps as one line from `pick` instead of loading
   `plan`, whose text costs more than such a plan.

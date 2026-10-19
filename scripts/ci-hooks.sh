@@ -101,6 +101,13 @@ expect "core operations" "$out" "List the ready cards with their open blockers"
 printf '%s' "$out" | grep -q 'No code host' && fail "a GitHub project gets the host none notes"
 printf '%s' "$out" | grep -qE '^(## More operations|\*\*Create a card)' && fail "the output holds More operations"
 echo "ok: no host none notes or More operations"
+# Hook output past 10,000 characters reaches Claude only as a file path and a 2,000-character preview.
+mkdir -p "$work/big/.claude"
+echo '{ "host": "none", "workspace": { "repos": ["api", "web"] }, "tracker": { "type": "github-projects", "owner": "acme", "number": 3 } }' \
+  > "$work/big/.claude/dialed.json"
+size=$(echo "{\"cwd\":\"$work/big\"}" | bash "$root/hooks/using-dialed.sh" | wc -c | tr -d ' ')
+[ "$size" -lt 9000 ] || fail "the session start prints $size characters, near the 10,000 cap"
+echo "ok: session start prints $size characters, with every note"
 echo "::endgroup::"
 
 echo "hook checks passed"
