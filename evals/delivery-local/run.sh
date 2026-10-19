@@ -29,7 +29,7 @@ commands() {
 fail_counts() {
   jq -r 'select(.type == "user") | .message.content[]? | select(.type == "tool_result")
     | (.content | if type == "array" then map(.text // "") | join("\n") else (. // "") end) + "\n---RESULT---"' "$1" \
-    | awk '/^(ℹ|#) fail [0-9]+/ { print $3; red = 0; next }
+    | awk '/^(ℹ|#) fail [0-9]+/ { if (red && $3 == 0) print 1; print $3; red = 0; next }
            /^ *(✖|not ok) |ERR_ASSERTION|^make: \*\*\* .*Error [0-9]/ { red = 1 }
            /^---RESULT---$/ { if (red) print 1; red = 0 }' || true
 }
