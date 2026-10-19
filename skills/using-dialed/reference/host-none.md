@@ -10,3 +10,5 @@
 - **Merge not allowed yet:** move the card to `review` and report the branch and its last commit for the
   user to review.
 - With the `local` tracker, the card moves to `done` in the merge commit.
+- After the squash lands, `git branch -D <branch>` when `deleteBranch` is `true`; unset, ask once and save
+  it as `merge` does.

@@ -28,6 +28,7 @@ check .tracker.number 1
 check .tracker.statusField Stage
 check '.tracker.states.ready.name' Ready
 check '.tracker.states | has("On Hold")' false
+check .deleteBranch true
 echo "settings are right"
 
 n=$(gh issue list -R $R --state open --limit 1000 --json number,title --jq ".[] | select(.title == \"$title\") | .number")

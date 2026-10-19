@@ -87,7 +87,7 @@ command, `/dialed:<name>`, if you want one directly.
 | [`raise`](skills/raise/SKILL.md) | The card is verified | Pushes and opens the pull request, linked to the card |
 | [`review`](skills/review/SKILL.md) | You ask for a review | Reviews against the card and conventions, findings by severity, using Claude Code's `/code-review` when present |
 | [`sync`](skills/sync/SKILL.md) | The base moved, or the board is out of step | Updates the branch, and lists board moves for your OK |
-| [`merge`](skills/merge/SKILL.md) | You say to merge | Trials the squash on the latest base, merges pinned to that commit |
+| [`merge`](skills/merge/SKILL.md) | You say to merge | Trials the squash on the latest base, merges pinned to that commit, deletes the branch if set to |
 | [`handoff`](skills/handoff/SKILL.md) | The context passes the handoff point | Writes a note at a clean point so a fresh session carries on |
 
 ## Hooks
@@ -112,7 +112,7 @@ command, `/dialed:<name>`, if you want one directly.
 
 | File | Shared | Holds |
 |---|---|---|
-| `.claude/dialed.json` | Yes | Tracker, code host, checks, conventions, worktrees, review cap, handoff point |
+| `.claude/dialed.json` | Yes | Tracker, code host, checks, conventions, worktrees, review cap, branch deletion, handoff point |
 | `.claude/dialed.local.json` | No | Personal values, such as the owner label |
 | `.claude/dialed.handoff.md` | No | The handoff note, deleted once picked up |
 
