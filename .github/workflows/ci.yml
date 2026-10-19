@@ -139,7 +139,8 @@ jobs:
 
           My answers up front, don't ask anything: tracker github-projects, board number 1 of owner flockyn,
           its status field is "Stage" (Backlog, Ready, In progress, In review, Done; leave On Hold out),
-          no priority field, accept the detected host and checks, no worktrees, no review cap, no owner label.
+          no priority field, accept the detected host and checks, no worktrees, no review cap, no owner label,
+          delete branches after merge.
 
           After init, use the github-projects adapter to create a card titled "e2e $RUN_ID" in
           flockyn/dialed-sandbox and move it to ready.

@@ -46,6 +46,8 @@ Every adapter maps the tracker's own columns to the five dialed states: `backlog
 - **Review cap:** how many cards may sit in `review` before no new work is picked up (default none).
 - **Owner label:** whether cards are split between people or machines by a label, and which label is
   this one's. This value is personal, so it goes in `.claude/dialed.local.json`, never the shared file.
+- **Delete branches after merge:** whether `merge` deletes the pull request's branch (default yes). Skip
+  the question when GitHub already does (`gh api repos/{owner}/{repo} --jq .delete_branch_on_merge`).
 - **Handoff threshold:** when a long session should stop at a clean point and hand off to a fresh one.
   `auto` (default) hands off at 85% of the model's context window, before Claude Code would compact it; a
   number such as `500000`
@@ -61,6 +63,7 @@ Every adapter maps the tracker's own columns to the five dialed states: `backlog
   "host": "github",
   "tracker": { "type": "github-projects", "...": "fields from the adapter" },
   "reviewCap": 10,
+  "deleteBranch": true,
   "checks": { "api": "make check", "web": "pnpm test" },
   "conventions": ["CONTRIBUTING.md"],
   "worktrees": { "dir": "worktrees", "portBase": 30000, "portStep": 10 },
@@ -69,7 +72,8 @@ Every adapter maps the tracker's own columns to the five dialed states: `backlog
 ```
 
 Leave out `workspace` for a single repo, and make `checks` a single string there. Leave out `reviewCap`
-and `worktrees` when the user does not want them, and `handoff` when it is `auto`.
+and `worktrees` when the user does not want them, `handoff` when it is `auto`, and `deleteBranch` when
+GitHub already deletes branches.
 
 `.claude/dialed.local.json`, personal: `{ "ownerLabel": "laptop" }`. Write it only when there is an
 owner label, and then, when the root is a repository, add it to the `.gitignore`.
