@@ -50,7 +50,7 @@ jobs:
         run: |
           touched=false
           if [ "$EVENT" = pull_request ] &&
-            git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|hooks/|scripts/|\.github/)'; then
+            git diff --name-only "origin/$BASE...HEAD" | grep -qE '^(trackers/|tools/|skills/init/|hooks/|bin/|scripts/|\.github/)'; then
             touched=true
           fi
           if [ "$ALL_SYSTEMS" = true ]; then
@@ -82,6 +82,8 @@ jobs:
         run: bash scripts/ci-smoke.sh
       - name: Run the merge guard against made-up commands
         run: bash scripts/ci-merge-guard.sh
+      - name: Run the merge script against a throwaway origin
+        run: bash scripts/ci-merge.sh
 
   # Costs API usage, so it runs only by hand or on a pull request labelled e2e.
   e2e:

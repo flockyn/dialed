@@ -8,38 +8,21 @@ description: Merge a pull request once the user says so: trial on the latest bas
 Only when the user says so, for the pull request they name; a finished review is not permission. A hook
 blocks `gh pr merge` without `--match-head-commit`; never work around it with the API or a push.
 
-1. **Read it,** in one command:
+1. **Merge with the script,** from the repository, chaining the card's move to `done` when the adapter
+   needs one:
 
 ```sh
-gh pr view <n> --json number,title,headRefName,headRefOid,baseRefName,isDraft,mergeable,reviewDecision \
-  --jq '{number, title, head: .headRefName, sha: .headRefOid, base: .baseRefName, isDraft, mergeable, reviewDecision}'
-gh pr checks <n> --json name,bucket --jq '.[] | select(.bucket != "pass" and .bucket != "skipping")'
-git fetch -q origin pull/<n>/head <base> && git merge-base --is-ancestor origin/<base> FETCH_HEAD && echo base not moved
+bash "${CLAUDE_PLUGIN_ROOT}/bin/merge.sh" <n> --checks "<checks>" [--checked <sha>] && <move to done>
 ```
 
-   Stop and say why on a draft, `CONFLICTING`, `CHANGES_REQUESTED`, or a check not passing or skipped.
-   Keep `sha`: the commit this merge is for.
-2. **Trial on the latest base,** so what lands is what was tested. Skip it, and say so, when the base has
-   not moved and the full checks passed on `<sha>` in this session: the squash is that same tree.
-
-```sh
-trial=$(mktemp -d)/trial
-git worktree add --detach "$trial" origin/<base> && git -C "$trial" merge --squash <sha> \
-  && (cd "$trial" && <checks> 2>&1 | tail -30); git worktree remove --force "$trial"
-```
-
-   A conflict means the branch needs updating: stop. Install dependencies first as the project does, and
-   run every `checks` command. Any failure stops the merge: say what
-   failed, with the real output.
-3. **Merge, pinned:** read `headRefOid` again; if it changed, new commits arrived: start over. Pass the
-   sha itself, not a variable, so the guard and the user see what is pinned. Chain the card's move to
-   `done` when the adapter needs one. Delete the branch only when the project's conventions say so.
-
-```sh
-gh pr merge <n> --squash --match-head-commit <sha> --subject "<title> (#<n>)" \
-  && gh pr view <n> --json state,mergeCommit --jq '{state, sha: .mergeCommit.oid}'
-```
-
-4. **Confirm:** the state is `MERGED`; the card is in `done` unless the merge closed it and its adapter
-   has nothing left to do; the card's worktree is removed if dialed made one. Give the merge commit.
-
+   - `--checks`: the settings' `checks`, with dependencies installed first as the project does.
+   - `--checked <sha>`: only when the full checks passed on that exact head in this session; with a base
+     that has not moved it skips the trial, since the squash is that same tree.
+   - It reads the pull request, stops on a draft, a conflict, requested changes or a check not passing,
+     squashes onto the latest base in a throwaway worktree and runs the checks there, reads the head
+     again, then runs `gh pr merge --squash --match-head-commit <sha>`.
+2. **On a stop,** report its reason and output; nothing was merged. A failed trial or a conflict: update
+   the branch (`sync`), fix it through `tdd`, `verify`, push, and run it again. New commits: run it again.
+3. **Confirm:** it ends with `merged:` and the merge commit. The card is in `done` unless the merge closed
+   it and its adapter has nothing left to do; remove the card's worktree if dialed made one; delete the
+   branch only when the project's conventions say so. Give the merge commit.
