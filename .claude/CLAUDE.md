@@ -128,6 +128,19 @@ so far; follow them, and record new ones here when they are made.
 - Owned by the Flockyn organization (`flockyn/dialed`), MIT, copyright Flockyn. The repo stays private
   until the core skills are ready.
 
+## Benchmark
+
+- `evals/delivery/run.sh` delivers one card on the sandbox board per arm (`<name>=<plugin dir|none>`),
+  in the `blocked` and `moved-base` cases, and grades each run from the sandbox and the transcript.
+  `evals/delivery-local/run.sh` does the same on a Markdown board with no remote and no GitHub calls.
+- Run the dialed arm, both cases, three runs each, before pushing a change to skills, hooks, adapters or
+  scripts: it must keep full marks, and its cost is reported with the pull request. About $1 a time.
+- It runs by hand only, never in CI, since it costs API credit. Results stay local (`evals/*/results/`).
+- It shares the hourly GitHub quota with CI: leave a few minutes between a run and labelling a pull
+  request `e2e` or `smoke`, or GitHub's burst limit fails those jobs.
+- Each arm loads only its own plugin (`--setting-sources project`), in a clone outside this repository,
+  so no arm reads dialed's instructions.
+
 ## CI
 
 - One workflow; jobs that do not apply are skipped with `if:`, never held by a workflow `paths:` filter
