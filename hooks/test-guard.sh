@@ -4,9 +4,10 @@
 
 input=$(cat)
 
-# The command field, with its JSON escapes still in place, and redirections such as 2>&1 dropped so the
-# pipeline below stays within one command of a chain.
-command=$(printf '%s' "$input" | grep -oE '"command": *"([^"\\]|\\.)*"' | head -1 | sed -E 's/[0-9]*>&[0-9]*//g')
+# The command field, with its JSON escapes still in place: each escaped newline ends a command like `;`,
+# and redirections such as 2>&1 are dropped so the pipeline below stays within one command of a chain.
+command=$(printf '%s' "$input" | grep -oE '"command": *"([^"\\]|\\.)*"' | head -1 \
+  | sed -E 's/\\n/; /g; s/[0-9]*>&[0-9]*//g')
 
 runner='(make +(check|test)|node +--test|(npm|pnpm|yarn|bun)( +run)? +test|pytest|go +test|cargo +test|phpunit|rspec|mix +test)'
 printf '%s' "$command" | grep -qE "(^|[^[:alnum:]_-])$runner[^;&]*\| *(e?grep|rg)( |$)" || exit 0
