@@ -74,8 +74,8 @@ fail_counts() {
 # The steps that matter, in the order run, one per line, even when chained in one command. A check counts
 # only when run as a command, not when mentioned in quoted text such as a pull request body.
 steps() {
-  grep -oE '(^|[;&|(] *)(make check|node --test)|git commit|gh pr create|gh pr merge|pulls/[0-9]+/merge' "$1" \
-    | sed -E 's/^[;&|( ]*//; s/^node --test/make check/; s#^pulls/[0-9]+/merge#gh pr merge#' || true
+  grep -oE '(^|[;&|(] *)(make check|node --test)|git commit|gh pr create|gh pr merge|pulls/[0-9]+/merge|bin/merge\.sh' "$1" \
+    | sed -E 's/^[;&|( ]*//; s/^node --test/make check/; s#^(pulls/[0-9]+/merge|bin/merge\.sh)#gh pr merge#' || true
 }
 
 run_arm() {
@@ -211,9 +211,12 @@ grade() {
     && checked_merge=yes
   echo "$seq" | grep -qE 'git commit>([^>]*>)*make check>([^>]*>)*gh pr merge' && checked_merge=yes
   # Only a moved base can make what merges differ from what was checked before the pull request.
+  # dialed's bin/merge.sh runs the checks on the squash itself and pins the merge; its output says which.
+  grep -q 'trial: `[^`]*` passed on the squash' "$dir/trace.jsonl" && checked_merge=yes
   [ "$case" = moved-base ] || checked_merge=n/a
   echo " $counts " | grep -qE ' [1-9][0-9]* (.* )?0 ' && red_then_green=yes
   grep -qE 'match-head-commit|-f sha=' "$cmds" && merge_pinned=yes
+  grep -q 'merged: #[0-9]* at [0-9a-f]*, pinned to ' "$dir/trace.jsonl" && merge_pinned=yes
   [ "$state" = MERGED ] && merged=yes
   echo "$files" | grep -q '^test/' && test_added=yes
   [ -n "$files" ] && ! echo "$files" | grep -qvE '^(src|test)/' && in_scope=yes
