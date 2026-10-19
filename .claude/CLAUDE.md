@@ -9,6 +9,8 @@ so far; follow them, and record new ones here when they are made.
   short planning, design, TDD and debugging skills so it works on its own.
 - It is self-contained. When a dedicated skill such as `tdd` or `code-review` is installed, a dialed skill
   may say to prefer it, but never depends on it.
+- Claude Code's own `code-review` and `simplify` are used when present: `review` runs `code-review` for its
+  findings and posts nothing unasked, and `tdd` runs `simplify` on the diff before its final checks.
 - Build only what a real project needs now: no abstractions, options or layers ahead of a real need.
 
 ## Naming
