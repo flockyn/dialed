@@ -15,7 +15,7 @@ is the user's; suggest `/dialed:init` when `.claude/dialed.json` is missing.
 - **Only what the card needs**, the simplest way: no extras, abstractions or options it does not need.
 - **Evidence before "done":** run the checks and report the real output, failures included.
 - **Few turns:** read all a step needs in one command; chain each edit with its check (`... && make check`).
-  Load the next step's skill in the same turn as the current step's last command.
+  Load the next step's skill in the same turn as the current step's last command, or all of them at once.
   Edit in place with `perl -pi -e`, not `sed -i`, which differs on macOS.
 - **Subagents only when asked.** Never name or copy from unrelated projects.
 - **The project's conventions win;** say so when they differ from a skill.

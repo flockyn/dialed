@@ -35,8 +35,8 @@ so far; follow them, and record new ones here when they are made.
 - `using-dialed` is loaded by a `SessionStart` hook that prints its body inside a dialed project, on
   `startup`, `clear` and `compact`; a resumed session still holds it.
 - A `PreToolUse` hook blocks a test run piped into grep: the model filters for a format the runner no
-  longer prints, which hid the red run in most benchmark runs. Sessions skip `tdd` for a clear fix, so `pick`, which
-  is always loaded, says the test is seen failing before the fix.
+  longer prints, which hid the red run in most benchmark runs. Sessions skipped `tdd` for a clear fix, so `pick`, asked
+  for more than starting, loads the remaining steps' skills together in one turn instead of one per turn.
 - `merge` stays loadable by Claude: if it were user-only, a merge asked for in plain words would skip its
   checklist. The guard is a hook that blocks `gh pr merge` without `--match-head-commit <sha>`.
 - `merge` first squashes the pull request onto the latest base in a throwaway worktree and runs the full

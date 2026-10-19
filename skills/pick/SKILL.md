@@ -24,5 +24,5 @@ description: Pick and start the next card: resume work in progress, respect the 
    settings, skip that skill and branch in place: stop if `git status --porcelain` shows changes, else
    `git fetch origin <base>` and `git switch --no-track -c <type>/<card id>-<slug> origin/<base>` (with
    `host: none`, no fetch and the local `<base>`).
-8. **Go on** with `plan`, then `tdd`, when the user asked for more than starting it. Even for a clear fix,
-   the new test runs and is seen failing before the fix is written.
+8. **Go on** when the user asked for more than starting it: load the skills of the steps asked for
+   (`plan`, `tdd`, `verify`, `raise`, `merge`) together, in one turn, then follow them in order.
