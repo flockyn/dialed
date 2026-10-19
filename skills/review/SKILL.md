@@ -6,7 +6,8 @@ description: Review a pull request against its card and conventions, findings by
 # Review
 
 Review so `merge` gets work worth merging. Reviewing is not merging, and a clean review is not permission
-to merge. When a dedicated code-review skill is installed, prefer it, then report as in step 4.
+to merge. When a code-review skill is installed (Claude Code's `code-review`), run it on the pull request
+for step 3, without `--comment` or `--fix`, then report as in step 4.
 
 ## 1. Find the pull request
 

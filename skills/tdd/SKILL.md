@@ -18,5 +18,5 @@ One loop per point of the card. Prefer a dedicated TDD skill when installed, sti
      skip or delete a test to pass; a wrong test is fixed and said so.
 3. **No test first** for config, docs, copy, styling, generated code or a dependency bump: prove it
    another way (build, lint, regenerate, a look) and say so. An unknown API: a spike, deleted, then tests.
-4. **Finish:** the full `checks` for real (on failure fix or `debug`); report each point as
+4. **Finish:** when Claude Code's `simplify` skill is available, run it on the card's diff; then the full `checks` for real (on failure fix or `debug`); report each point as
    `name: TestName red (want 12.50, got 12.5), then green`, then `verify`.
