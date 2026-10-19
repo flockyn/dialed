@@ -38,5 +38,7 @@ adapter="$plugin/trackers/$type.md"
 if [ -n "$type" ] && [ -f "$adapter" ]; then
   printf '\nThe `%s` tracker adapter, already read: use these Operations. Its file holds Setup, and More\n' "$type"
   printf 'operations (create a card, mark one blocked, comment) for when a step needs them: `%s`.\n\n' "$adapter"
-  sed -n '/^## Operations/,$p' "$adapter" | sed '/^## More operations/,$d' | sed '1s/^## /### /'
+  # Hook output is not expanded as skill text is, so the plugin's path is written in.
+  sed -n '/^## Operations/,$p' "$adapter" | sed '/^## More operations/,$d' | sed '1s/^## /### /' \
+    | sed "s#\${CLAUDE_PLUGIN_ROOT}#$plugin#g"
 fi

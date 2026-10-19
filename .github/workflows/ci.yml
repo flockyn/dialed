@@ -84,6 +84,8 @@ jobs:
         run: bash scripts/ci-merge-guard.sh
       - name: Run the merge script against a throwaway origin
         run: bash scripts/ci-merge.sh
+      - name: Run the board script against made-up settings
+        run: bash scripts/ci-board.sh
 
   # Costs API usage, so it runs only by hand or on a pull request labelled e2e.
   e2e:

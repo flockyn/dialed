@@ -46,6 +46,9 @@ so far; follow them, and record new ones here when they are made.
   checklist. The guard is a hook that blocks `gh pr merge` without `--match-head-commit <sha>`.
 - On GitHub, `merge` runs `bin/merge.sh`, which does the whole checklist in one command and pins the merge
   itself; `scripts/ci-merge.sh` tests it with a fake `gh`. The skill was the longest text and the most turns.
+- With `github-projects`, `bin/board.sh` lists the board and moves a card with the ids from the settings
+  and confirms it, so a move is one short command; Claude's own commands are output, the dearest tokens.
+  The raw commands stay under the adapter's More operations. `scripts/ci-board.sh` tests it.
 - `merge` first squashes the pull request onto the latest base in a throwaway worktree and runs the full
   checks there, so what lands is what was tested, then merges pinned to the head sha that passed.
 
