@@ -58,7 +58,7 @@ To update: `/plugin marketplace update dialed`, then `/plugin update dialed` and
 
 ## Requirements
 
-- Git, and Bash (Git Bash on Windows). Hooks use only bash, sed and grep.
+- Git, and Bash (Git Bash on Windows). Hooks use only bash, sed, grep and perl, which all three ship.
 - [`gh`](https://cli.github.com), logged in, when the tracker or code host is GitHub. Dialed never
   installs or logs in for you; it shows the command and waits.
 
@@ -92,10 +92,13 @@ command, `/dialed:<name>`, if you want one directly.
 
 ## Hooks
 
-- **Session start:** loads the dialed rules, and points to a waiting handoff note.
+- **Session start:** loads the dialed rules with the project's settings and tracker operations, so the
+  first step reads none of them, and points to a waiting handoff note.
 - **After each tool call:** reads the real context usage and says once when the handoff point is passed
   (`auto` is 85% of the model's window).
-- **Before a shell command:** blocks `gh pr merge` unless it is pinned with `--match-head-commit <sha>`.
+- **Before a shell command:** blocks `gh pr merge` unless it is pinned with `--match-head-commit <sha>`,
+  and swaps a `grep` after a test run for `tail -30`, so a failing run stays visible. The swap leaves
+  the permission prompt to Claude Code as usual.
 
 ## Rules it keeps
 
