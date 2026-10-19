@@ -22,6 +22,7 @@ description: Pick and start the next card: resume work in progress, skip blocked
    it did not move, say so and stop. Then `worktree` makes its workspace. Without `worktrees` in the
    settings, skip that skill and branch in place: stop if `git status --porcelain` shows changes, else
    `git fetch origin <base>` and `git switch --no-track -c <type>/<card id>-<slug> origin/<base>`.
-8. **Go on** when asked for more than starting: load the later steps' skills together in one turn
-   (`tdd`, `verify`, `raise`, `merge`; `worktree` is step 7's), and `plan` too for a card of more than
-   three points or several modules; a smaller card's steps are one line in the conversation.
+8. **Go on** when the user asked for more than starting it: load the skills of the later steps asked for
+   (`tdd`, `verify`, `raise`, `merge`, and `plan` for a card of more than three points or several
+   modules; `worktree` is step 7's) together, in one turn, then follow them in order. A smaller card's
+   plan is one line in the conversation.
