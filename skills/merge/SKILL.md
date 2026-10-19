@@ -18,9 +18,8 @@ bash "${CLAUDE_PLUGIN_ROOT}/bin/merge.sh" <n> --checks "<checks>" [--checked <sh
    - `--checks`: the settings' `checks`, with dependencies installed first as the project does.
    - `--checked <sha>`: only when the full checks passed on that exact head in this session; with a base
      that has not moved it skips the trial, since the squash is that same tree.
-   - It reads the pull request, stops on a draft, a conflict, requested changes or a check not passing,
-     squashes onto the latest base in a throwaway worktree and runs the checks there, reads the head
-     again, then runs `gh pr merge --squash --match-head-commit <sha>`.
+   - It stops on a draft, a conflict, requested changes or a failing check, runs the checks on the squash
+     onto the latest base, and merges pinned to the head.
 2. **On a stop,** report its reason and output; nothing was merged. A failed trial or a conflict: update
    the branch (`sync`), fix it through `tdd`, `verify`, push, and run it again. New commits: run it again.
 3. **Confirm:** it ends with `merged:` and the merge commit. The card is in `done` unless the merge closed

@@ -5,11 +5,10 @@ description: Pick and start the next card: resume work in progress, skip blocked
 
 # Pick
 
-1. **Settings:** use the ones the session start printed ("This project"). Only when missing, read both in
-   one command: `cat .claude/dialed.json .claude/dialed.local.json 2>/dev/null; cat
-   "${CLAUDE_PLUGIN_ROOT}/trackers/$(sed -n 's/.*"type": *"\([^"]*\)".*/\1/p' .claude/dialed.json | head -1).md"`.
-   No `dialed.json`: suggest `/dialed:init` and stop. Use only the adapter's Operations. Lists follow the
-   owner label (`ownerLabel` in `dialed.local.json`) when set, except the review cap's.
+1. **Settings:** the ones the session start printed; only when missing, read `.claude/dialed.json`,
+   `dialed.local.json` and the adapter `${CLAUDE_PLUGIN_ROOT}/trackers/<type>.md` in one command. No
+   `dialed.json`: suggest `/dialed:init` and stop. Use only the adapter's Operations. Lists follow the
+   owner label (`ownerLabel` in `dialed.local.json`), except the review cap's.
 2. **Resume first:** a card already in `doing` is shown and offered before any new one.
 3. **Review cap:** when `reviewCap` is set and the whole team's `review` cards reach it, stop, list them
    and suggest reviewing those first.
@@ -23,6 +22,6 @@ description: Pick and start the next card: resume work in progress, skip blocked
    it did not move, say so and stop. Then `worktree` makes its workspace. Without `worktrees` in the
    settings, skip that skill and branch in place: stop if `git status --porcelain` shows changes, else
    `git fetch origin <base>` and `git switch --no-track -c <type>/<card id>-<slug> origin/<base>`.
-8. **Go on** when the user asked for more than starting it: load the skills of the later steps asked for
-   (`plan`, `tdd`, `verify`, `raise`, `merge`; `worktree` is step 7's) together in one turn, then follow
-   them in order.
+8. **Go on** when asked for more than starting: load the later steps' skills together in one turn
+   (`tdd`, `verify`, `raise`, `merge`; `worktree` is step 7's), and `plan` too for a card of more than
+   three points or several modules; a smaller card's steps are one line in the conversation.

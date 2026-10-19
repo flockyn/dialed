@@ -6,25 +6,22 @@ user-invocable: false
 
 # Using dialed
 
-Dialed takes a tracker card to a verified merge, one skill per step: use the one for the moment. `init`
-is the user's; suggest `/dialed:init` when `.claude/dialed.json` is missing.
+Dialed takes a tracker card to a verified merge, one skill per step. `init` is the user's; suggest
+`/dialed:init` when `.claude/dialed.json` is missing.
 
 ## Rules
 
 - **Merge only when the user says so.** A finished review is not permission.
-- **Only what the card needs**, the simplest way: no extras, abstractions or options it does not need.
+- **Only what the card needs**, the simplest way: no extras, abstractions or options.
 - **Evidence before "done":** run the checks and report the real output, failures included.
-- **Few turns:** read all a step needs in one command; chain each edit with its check (`... && make check`).
-  Load the next step's skill in the same turn as the current step's last command, or all of them at once.
-  Edit in place with `perl -pi -e`, not `sed -i`, which differs on macOS.
+- **Few turns:** read all a step needs in one command; chain each edit with its check. Edit with
+  `perl -pi -e`, not `sed -i`, which differs on macOS.
 - **Subagents only when asked.** Never name or copy from unrelated projects.
 - **The project's conventions win;** say so when they differ from a skill.
 
 ## Flow
 
-`pick` → `worktree` (only with `worktrees` set) → `plan` → `tdd` → `verify` → `raise` → `merge`, also
-when asked for the whole way at once, and never skipped because the change looks small: a clear fix still
-loads `tdd`. A step that does not apply is skipped by its own skill. `design` before `plan` when the approach is open, `debug`
-when something fails, `review` when asked, `merge` only once the user said so.
-
-- The settings, notes for this project's setup and the tracker's Operations follow: never read them again.
+`pick` → `worktree` (with `worktrees` set) → `plan` → `tdd` → `verify` → `raise` → `merge`, also when
+asked for the whole way, never skipped because the change looks small. `design` when the approach is
+open, `debug` when something fails, `review` when asked. The settings, setup notes and the tracker's
+Operations follow: never read them again.

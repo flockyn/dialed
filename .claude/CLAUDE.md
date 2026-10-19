@@ -23,6 +23,8 @@ so far; follow them, and record new ones here when they are made.
 
 - `using-dialed` is Claude-only (`user-invocable: false` once it is loaded by a hook).
 - `init` is user-only (`disable-model-invocation: true`).
+- A card of three points or fewer in one module gets its steps as one line from `pick` instead of loading
+  `plan`, whose text costs more than such a plan.
 - `using-dialed` lists the flow, `pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`, and
   each skill names the next: asked to take a card to merged, a session otherwise loaded only `pick` and
   `merge` and skipped the tests-first, verify and raise steps.
