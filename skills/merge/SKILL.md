@@ -1,6 +1,6 @@
 ---
 name: merge
-description: Merge a pull request once the user says so: trial on the latest base, then merge pinned to the commit that passed. Use for any merge, in any words.
+description: Merge a pull request once the user says so: trial on the latest base, merge pinned. Any merge, any words.
 ---
 
 # Merge

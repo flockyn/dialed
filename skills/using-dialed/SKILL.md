@@ -1,6 +1,6 @@
 ---
 name: using-dialed
-description: The dialed rules and flow; a hook loads it at session start in a dialed project.
+description: The dialed rules and flow, loaded at session start.
 user-invocable: false
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Build a card test-first: a failing test per point, the least code to pass, refactor green. Use when writing code with behaviour to test.
+description: Build a card test-first: a failing test per point, the least code to pass. Use when writing code.
 ---
 
 # TDD

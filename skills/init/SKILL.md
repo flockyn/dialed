@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up dialed for a project: detect tracker, host, checks and conventions, write .claude/dialed.json. Run once per project, or to change it.
+description: Set up dialed for a project: tracker, host, checks, conventions into .claude/dialed.json.
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: pick
-description: Pick and start the next card: resume work in progress, respect the review cap, skip blocked cards. Use when the user wants to start work or asks what's next.
+description: Pick and start the next card: resume work in progress, skip blocked cards. Use for starting work or what's next.
 ---
 
 # Pick

@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Prove a card is done: run the checks, hold the diff against its points, check for leftovers. Use before calling it done, opening a PR or merging.
+description: Prove a card is done: checks, diff against its points, leftovers. Use before done, a PR or a merge.
 ---
 
 # Verify

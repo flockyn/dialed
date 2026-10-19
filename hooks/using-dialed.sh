@@ -19,12 +19,14 @@ plugin=$(cd "$(dirname "$0")/.." && pwd)
 # The skill body without its frontmatter or the blank lines after it; [[:space:]] also takes a CRLF's \r.
 sed '1,/^---[[:space:]]*$/d' "$plugin/skills/using-dialed/SKILL.md" | sed '/[^[:space:]]/,$!d'
 
+# The settings on one line: their indentation would cost more than the values.
+oneline() { tr -d '\r' < "$1" | tr '\n' ' ' | tr -s ' '; printf '\n'; }
 printf '\n## This project\n\nSettings root: `%s`. `.claude/dialed.json`:\n\n```json\n' "$dir"
-cat "$dir/.claude/dialed.json"
+oneline "$dir/.claude/dialed.json"
 printf '```\n'
 if [ -f "$dir/.claude/dialed.local.json" ]; then
   printf '\n`.claude/dialed.local.json`:\n\n```json\n'
-  cat "$dir/.claude/dialed.local.json"
+  oneline "$dir/.claude/dialed.local.json"
   printf '```\n'
 fi
 # Notes only for the setups that need them, so a single repository on GitHub carries neither.

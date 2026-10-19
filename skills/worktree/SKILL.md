@@ -1,6 +1,6 @@
 ---
 name: worktree
-description: Make, list or remove a card's worktree, branch and port block. Use when a card is picked with worktrees set up, or a merged card's worktree should go.
+description: Make or remove a card's worktree, branch and ports. Use with worktrees set up, or after a merge.
 ---
 
 # Worktree

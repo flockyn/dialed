@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Turn an idea into tracker cards, one pull request each, with checkable points and blockers. Use for new work not on the tracker, or a card too big.
+description: Turn an idea into tracker cards, one pull request each, with checkable points and blockers.
 ---
 
 # Shape

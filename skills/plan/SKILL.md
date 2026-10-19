@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Break a picked card into small steps, each naming its files and the check that proves it. Use after pick, before writing the card's code.
+description: Break a picked card into small steps, each with its files and the check that proves it.
 ---
 
 # Plan

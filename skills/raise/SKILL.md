@@ -1,6 +1,6 @@
 ---
 name: raise
-description: Push a verified card's branch, open its pull request linked to the card, move it to review. Use when the card is verified or the user asks for a PR.
+description: Open a verified card's pull request, linked to the card, and move it to review. Use for a PR.
 ---
 
 # Raise

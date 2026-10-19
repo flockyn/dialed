@@ -1,6 +1,6 @@
 ---
 name: design
-description: Settle a card's approach when there is a real choice (new module, data model, API shape) and record it. Use before plan on such cards, not small ones.
+description: Settle a card's approach when there is a real choice (module, data model, API) and record it.
 ---
 
 # Design

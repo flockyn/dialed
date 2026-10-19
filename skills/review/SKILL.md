@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a pull request against its card and conventions, findings by severity. Use when the user asks for a review, or pick stops at the review cap.
+description: Review a pull request against its card and conventions, findings by severity. Use when asked.
 ---
 
 # Review

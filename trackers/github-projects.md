@@ -41,10 +41,9 @@ Settings in `tracker`:
 gh project item-list <number> --owner <owner> --format json --limit 1000
 ```
 
-Every field appears under its lowercased name, so a status field named `Stage` is read as `stage`. Keep
-items whose status field equals the state's `name`, and whose `labels` include the owner label when one
-is set. Each item carries `id` (the item id), `content.number`, `content.repository`, `content.url`,
-`labels` and `linked pull requests`.
+Fields appear lowercased (a status field `Stage` is read as `stage`). Keep items whose status equals the
+state's `name`, and whose `labels` hold the owner label when one is set. Each item has `id` (the item
+id), `content.number`, `content.repository`, `content.url`, `labels` and `linked pull requests`.
 
 **List the ready cards with their open blockers,** in one command (`<field>` lowercased, as above):
 
@@ -57,16 +56,11 @@ while read -r id repo n title; do
 done
 ```
 
-**Move a card.**
+**Move a card,** then confirm by reading the item itself, since the board list lags:
 
 ```sh
 gh project item-edit --id <item id> --project-id <projectId> \
-  --field-id <statusFieldId> --single-select-option-id <optionId of the target state>
-```
-
-The board list can lag behind a move, so confirm it by reading the card itself:
-
-```sh
+  --field-id <statusFieldId> --single-select-option-id <optionId of the target state> >/dev/null
 gh api graphql -f id=<item id> -f field=<statusField> --jq '.data.node.fieldValueByName.name' -f query='
   query($id: ID!, $field: String!) { node(id: $id) { ... on ProjectV2Item {
     fieldValueByName(name: $field) { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }'

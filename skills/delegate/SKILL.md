@@ -1,6 +1,6 @@
 ---
 name: delegate
-description: Hand independent cards to subagents in their own worktrees, then review and verify their work. Use only when the user asks for subagents or parallel work.
+description: Hand independent cards to subagents in worktrees, then review their work. Only when the user asks.
 ---
 
 # Delegate

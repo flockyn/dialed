@@ -1,6 +1,6 @@
 ---
 name: sync
-description: Bring a card's branch up to date with its base, and the board in step with its PRs. Use when the base moved, a merge hit a conflict, or the board looks stale.
+description: Bring a card's branch up to date with its base, and the board with its PRs. Use when either drifted.
 ---
 
 # Sync
