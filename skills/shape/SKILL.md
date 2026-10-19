@@ -12,7 +12,7 @@ brainstorming or spec skill is installed, prefer it for the questions, then writ
 
 - Read `.claude/dialed.json`; if it is missing, suggest `/dialed:init` and stop.
 - Read the adapter for `tracker.type` at `${CLAUDE_PLUGIN_ROOT}/trackers/<type>.md` and use only its
-  Operations.
+  Operations and More operations.
 - List the open cards, so a slice already on the board is linked, not carded twice.
 
 ## 2. Understand the idea

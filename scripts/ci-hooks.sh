@@ -89,6 +89,18 @@ out=$(echo "{\"cwd\":\"$work/l\"}" | bash "$root/hooks/using-dialed.sh")
 expect "with a local tracker" "$out" "Read a card's blockers"
 printf '%s' "$out" | grep -q '^## Setup' && fail "the output holds the adapter's Setup"
 echo "ok: no Setup"
+expect "host none notes" "$out" "## No code host"
+printf '%s' "$out" | grep -q '^## Workspace' && fail "a single repository gets the workspace notes"
+echo "ok: no workspace notes"
+mkdir -p "$work/g/.claude"
+echo '{ "host": "github", "workspace": { "repos": ["api", "web"] }, "tracker": { "type": "github-projects", "owner": "acme", "number": 3 } }' \
+  > "$work/g/.claude/dialed.json"
+out=$(echo "{\"cwd\":\"$work/g\"}" | bash "$root/hooks/using-dialed.sh")
+expect "workspace notes" "$out" "## Workspace"
+expect "core operations" "$out" "List the ready cards with their open blockers"
+printf '%s' "$out" | grep -q 'No code host' && fail "a GitHub project gets the host none notes"
+printf '%s' "$out" | grep -qE '^(## More operations|\*\*Create a card)' && fail "the output holds More operations"
+echo "ok: no host none notes or More operations"
 echo "::endgroup::"
 
 echo "hook checks passed"

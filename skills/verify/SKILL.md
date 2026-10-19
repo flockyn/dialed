@@ -7,18 +7,16 @@ description: Prove a card is done: run the checks, hold the diff against its poi
 
 Evidence, not a summary. Prefer a dedicated verification skill when one is installed, then report as in 4.
 
-1. **Where and what:** the card's worktree, or the current checkout (every repository the card touched in
-   a workspace). The card by the id in the branch name ("Read a card"). The base as `worktree` finds it.
-   `checks` from the settings: a string, or keyed by repository path in a workspace (`{ "api": "make
-   check" }` runs in `api`). Missing, or no entry for a repository: say so, suggest `/dialed:init`, never
-   guess a command.
+1. **Where and what:** the card's worktree, or the current checkout. The card by the id in the branch
+   name ("Read a card"). The base as `worktree` finds it. `checks` from the settings; missing: say so,
+   suggest `/dialed:init`, never guess a command.
 2. **Checks:** run each for real and note its exit code. Report the command, pass or fail, and on failure
    only the failing part (the test and its message, the first errors). A run stopped early, timed out or
    cut short is not a pass; never report a run not done. A full green run earlier in this session with
    nothing changed since (same commit, no edits) counts: report it and say so. Never skip, weaken or edit
    a test to pass; a fix is a new step, then verify again.
 3. **Diff and tree,** in one command: `git diff --stat origin/<base>...HEAD; git diff origin/<base>...HEAD;
-   git status --porcelain` (the local `<base>` with `host: none`).
+   git status --porcelain`.
    - Each point of the card met, with where (file or test), or not met. No clear points: say so and check
      the title and body. Name each change the card did not ask for: it is out of scope.
    - The tree is clean or each leftover is explained; uncommitted work is not verified. No debug output

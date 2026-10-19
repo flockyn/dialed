@@ -27,7 +27,4 @@ when asked for the whole way at once, and never skipped because the change looks
 loads `tdd`. A step that does not apply is skipped by its own skill. `design` before `plan` when the approach is open, `debug`
 when something fails, `review` when asked, `merge` only once the user said so.
 
-- **No code host, merge allowed:** skip `raise` and `merge`. Once `verify` passes on a base that has not
-  moved (`git merge-base --is-ancestor <base> <branch>`): `git switch <base> && git merge --squash
-  <branch>`, card to done, one commit naming the card. A moved base needs `merge`.
-- The settings and the tracker's Operations follow: never read them again.
+- The settings, notes for this project's setup and the tracker's Operations follow: never read them again.

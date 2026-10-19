@@ -29,7 +29,7 @@ git worktree add --detach "$trial" origin/<base> && git -C "$trial" merge --squa
 ```
 
    A conflict means the branch needs updating: stop. Install dependencies first as the project does, and
-   run every `checks` command (this repository's in a workspace). Any failure stops the merge: say what
+   run every `checks` command. Any failure stops the merge: say what
    failed, with the real output.
 3. **Merge, pinned:** read `headRefOid` again; if it changed, new commits arrived: start over. Pass the
    sha itself, not a variable, so the guard and the user see what is pinned. Chain the card's move to
@@ -43,11 +43,3 @@ gh pr merge <n> --squash --match-head-commit <sha> --subject "<title> (#<n>)" \
 4. **Confirm:** the state is `MERGED`; the card is in `done` unless the merge closed it and its adapter
    has nothing left to do; the card's worktree is removed if dialed made one. Give the merge commit.
 
-**No code host** (`host: none`):
-- Base not moved (`git merge-base --is-ancestor <base> <branch>`) and the full checks passed on the
-  branch's last commit this session: `git switch <base> && git merge --squash <branch>`, then one commit
-  with the branch's summary and the card id.
-- Otherwise trial it: `git worktree add --detach "$trial" <base>`, `git -C "$trial" merge --squash
-  <branch>`, and the checks there. When they pass, commit in the trial, `git merge --ff-only <that
-  commit>` on the base branch, and remove the worktree.
-- With the `local` tracker, the card moves to `done` in that same commit.

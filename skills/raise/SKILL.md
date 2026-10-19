@@ -5,8 +5,7 @@ description: Push a verified card's branch, open its pull request linked to the 
 
 # Raise
 
-In the card's worktree (each repository the card touched in a workspace). Raising is not merging: stop
-once the pull request is open.
+In the card's worktree. Raising is not merging: stop once the pull request is open.
 
 1. **Verify first** with `verify`; if it does not pass, stop and say what failed. Keep its result for the
    body.
@@ -28,12 +27,7 @@ once the pull request is open.
    - The body goes through a temp file, so quoting is safe on macOS, Linux and Git Bash:
      `body=$(mktemp); <write it>; gh pr create --base <base> --head <branch> --title "<title>" --body-file "$body"; rm "$body"`.
      Keep the URL it prints.
-   - **Workspace:** one pull request per repository; once all are open, link the others in each body with
-     `gh pr edit <n> --body-file "$body"`.
 5. **Review:** move the card with the adapter (done already for `local`) and confirm by reading the card,
    since lists lag. `github-projects`: never add the pull request as its own item.
 6. **Report and stop:** the URL(s) and the card's state. Go on with `merge` only when the user already
    said to merge once it is verified.
-
-**No code host** (`host: none`): no pull request. Say so, skip 3 and 4, move the card to `review`, and
-report the branch and its last commit for the user to review.

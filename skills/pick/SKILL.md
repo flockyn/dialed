@@ -22,8 +22,7 @@ description: Pick and start the next card: resume work in progress, respect the 
 7. **Start:** move it to `doing` with the adapter and confirm by reading the card, since lists lag; if
    it did not move, say so and stop. Then `worktree` makes its workspace. Without `worktrees` in the
    settings, skip that skill and branch in place: stop if `git status --porcelain` shows changes, else
-   `git fetch origin <base>` and `git switch --no-track -c <type>/<card id>-<slug> origin/<base>` (with
-   `host: none`, no fetch and the local `<base>`).
+   `git fetch origin <base>` and `git switch --no-track -c <type>/<card id>-<slug> origin/<base>`.
 8. **Go on** when the user asked for more than starting it: load the skills of the later steps asked for
    (`plan`, `tdd`, `verify`, `raise`, `merge`; `worktree` is step 7's) together in one turn, then follow
    them in order.

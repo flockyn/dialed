@@ -72,13 +72,6 @@ gh api graphql -f id=<item id> -f field=<statusField> --jq '.data.node.fieldValu
     fieldValueByName(name: $field) { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }'
 ```
 
-**Create a card.** Create the issue, add it to the board, then move it to `backlog`:
-
-```sh
-gh issue create -R <owner/repo> --title "<title>" --body "<body>" --label "<owner label>"
-gh project item-add <number> --owner <owner> --url <issue url> --format json --jq .id
-```
-
 **Read a card.** With its comments, where a design decision may be:
 
 ```sh
@@ -90,6 +83,17 @@ gh issue view <n> -R <owner/repo> --json number,title,body,labels,state,comments
 
 ```sh
 gh api repos/<owner/repo>/issues/<n>/dependencies/blocked_by --jq '.[] | {number, state, html_url}'
+```
+
+## More operations
+
+For `shape`, `design` and comments; the session start prints only the Operations above.
+
+**Create a card.** Create the issue, add it to the board, then move it to `backlog`:
+
+```sh
+gh issue create -R <owner/repo> --title "<title>" --body "<body>" --label "<owner label>"
+gh project item-add <number> --owner <owner> --url <issue url> --format json --jq .id
 ```
 
 **Mark a card as blocked by another.** The API takes the blocker's numeric issue id, not its number:
