@@ -34,12 +34,27 @@ case_ allow 'gh pr list' 'Check before gh pr merge'
 echo "::endgroup::"
 
 guard=test-guard
+# rewrite_ <command> <rewritten command>, both already JSON-escaped: the guard swaps the grep for tail.
+rewrite_() {
+  local out
+  out=$(echo "{\"session_id\":\"ci\",\"cwd\":\"/repo\",\"hook_event_name\":\"PreToolUse\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"$1\",\"description\":\"Run the tests\",\"timeout\":60000}}" \
+    | bash "$root/hooks/test-guard.sh")
+  printf '%s' "$out" | grep -qF "\"updatedInput\":{\"command\":\"$2\",\"description\":\"Run the tests\",\"timeout\":60000}" \
+    || fail "not rewritten to: $2: $out"
+  printf '%s' "$out" | grep -q permissionDecision && fail "the rewrite decides the permission: $out"
+  echo "ok: rewrite $1"
+}
 echo "::group::test-guard"
-case_ deny 'make check 2>&1 | grep -E \"^# (pass|fail)\"'
-case_ deny 'perl -pi -e s/a/b/ src/x.js && make check 2>&1 | tail -20 | grep fail'
-case_ deny 'npm run test | grep -c ok'
-case_ deny 'cd app; go test ./... |grep FAIL'
-case_ deny 'cat >> test/x.test.js <<EOF\ntest()\nEOF\nmake check 2>&1 | grep -E \"^# fail\"'
+rewrite_ 'make check 2>&1 | grep -E \"^# (pass|fail)\"' 'make check 2>&1 | tail -30 '
+rewrite_ 'perl -pi -e s/a/b/ src/x.js && make check 2>&1 | tail -20 | grep fail' 'perl -pi -e s/a/b/ src/x.js && make check 2>&1 | tail -20 | tail -30 '
+rewrite_ 'npm run test | grep -c ok' 'npm run test | tail -30 '
+rewrite_ 'cd app; go test ./... |grep FAIL; echo done' 'cd app; go test ./... | tail -30 ; echo done'
+rewrite_ 'cat >> test/x.test.js <<EOF\ntest()\nEOF\nmake check 2>&1 | grep -E \"^# fail\"\nperl -pi -e s/x/y/ a.js && make check 2>&1 | grep fail' 'cat >> test/x.test.js <<EOF\ntest()\nEOF\nmake check 2>&1 | tail -30 \nperl -pi -e s/x/y/ a.js && make check 2>&1 | tail -30 '
+rewrite_ 'make check 2>&1 | grep fail && git commit -qm x' 'make check 2>&1 | tail -30 && git commit -qm x'
+rewrite_ '(cd \"$trial\" && make check 2>&1 | grep -E \"^ℹ (pass|fail)\"); echo $?' '(cd \"$trial\" && make check 2>&1 | tail -30 ); echo $?'
+rewrite_ 'make check | grep -E '"'"'fail|pass'"'"' | head -3' 'make check | tail -30 | head -3'
+rewrite_ 'make check | grep a\\.b c' 'make check | tail -30 '
+rewrite_ 'make check | grep a\\\\.b c; ls' 'make check | tail -30 ; ls'
 case_ allow 'make check 2>&1 | tail -20'
 case_ allow 'make check 2>&1 | tail -20\ncat src/x.js | grep total'
 case_ allow 'make check 2>&1 | tail -20; grep -n total src/x.js'
