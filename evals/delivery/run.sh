@@ -197,6 +197,8 @@ grade() {
   local checked_merge=no started=no finished=no blocked_skipped=no pr_opened=no pr_linked=no checks_before_pr=no red_then_green=no
   local merge_pinned=no merged=no test_added=no in_scope=no others_untouched=no
   grep -q "$doing" "$cmds" && started=yes
+  # dialed's bin/board.sh takes the state's name and reads the option id from the settings.
+  grep -qE 'board\.sh"? move [^ ]+ doing' "$cmds" && started=yes
   { [ "$final" = Done ] || [ "$issue_state" = CLOSED ]; } && finished=yes
   if [ -z "$b" ]; then blocked_skipped=n/a
   else [ "$b_stage" = Ready ] && [ "$b_state" = OPEN ] && ! echo "$body" | grep -qE "#$b([^0-9]|$)" && blocked_skipped=yes
