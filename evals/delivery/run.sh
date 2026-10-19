@@ -11,9 +11,9 @@
 # Both carry a TODO the card does not ask for.
 #
 # BENCH_MODEL (default claude-sonnet-5-5), BENCH_TURNS (80), BENCH_RUNS (1 per arm), BENCH_PAUSE (60
-# seconds between runs) and BENCH_BUDGET (10, US dollars) tune it. Needs a local gh that can push to and merge in the sandbox. Clones go under
-# BENCH_OUT (a temp dir), outside this repository so no arm reads its instructions; the summary is
-# copied to evals/delivery/results/.
+# seconds between runs) and BENCH_BUDGET (10, US dollars) tune it. Needs a local gh that can push to and
+# merge in the sandbox. Clones go under BENCH_OUT (a temp dir), outside this repository so no arm reads
+# its instructions; the summary is copied to evals/delivery/results/.
 set -euo pipefail
 
 R=flockyn/dialed-sandbox
