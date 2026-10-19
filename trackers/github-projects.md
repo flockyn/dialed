@@ -35,37 +35,12 @@ Settings in `tracker`:
 
 ## Operations
 
-**List cards in a state.** `item-list` returns only 30 items unless told otherwise:
+**List the ready cards with their open blockers,** after the cards in `doing` and `review`, and **move a
+card**, each in one command that reads the ids from the settings and confirms the move:
 
 ```sh
-gh project item-list <number> --owner <owner> --format json --limit 1000
-```
-
-Every field appears under its lowercased name, so a status field named `Stage` is read as `stage`. Keep
-items whose status field equals the state's `name`, and whose `labels` include the owner label when one
-is set. Each item carries `id` (the item id), `content.number`, `content.repository`, `content.url`,
-`labels` and `linked pull requests`.
-
-**Move a card.**
-
-```sh
-gh project item-edit --id <item id> --project-id <projectId> \
-  --field-id <statusFieldId> --single-select-option-id <optionId of the target state>
-```
-
-The board list can lag behind a move, so confirm it by reading the card itself:
-
-```sh
-gh api graphql -f id=<item id> -f field=<statusField> --jq '.data.node.fieldValueByName.name' -f query='
-  query($id: ID!, $field: String!) { node(id: $id) { ... on ProjectV2Item {
-    fieldValueByName(name: $field) { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }'
-```
-
-**Create a card.** Create the issue, add it to the board, then move it to `backlog`:
-
-```sh
-gh issue create -R <owner/repo> --title "<title>" --body "<body>" --label "<owner label>"
-gh project item-add <number> --owner <owner> --url <issue url> --format json --jq .id
+bash "${CLAUDE_PLUGIN_ROOT}/trackers/github-projects.sh" list
+bash "${CLAUDE_PLUGIN_ROOT}/trackers/github-projects.sh" move <item id> <backlog|ready|doing|review|done>
 ```
 
 **Read a card.** With its comments, where a design decision may be:
@@ -79,6 +54,49 @@ gh issue view <n> -R <owner/repo> --json number,title,body,labels,state,comments
 
 ```sh
 gh api repos/<owner/repo>/issues/<n>/dependencies/blocked_by --jq '.[] | {number, state, html_url}'
+```
+
+## More operations
+
+For `shape`, `design` and comments; the session start prints only the Operations above.
+
+**List cards in a state,** for more than the script lists. `item-list` returns only 30 items unless
+told otherwise:
+
+```sh
+gh project item-list <number> --owner <owner> --format json --limit 1000
+```
+
+Fields appear lowercased (a status field `Stage` is read as `stage`). Keep items whose status equals the
+state's `name`, and whose `labels` hold the owner label when one is set. Each item has `id` (the item
+id), `content.number`, `content.repository`, `content.url`, `labels` and `linked pull requests`.
+
+**List the ready cards with their open blockers by hand** (`<field>` lowercased, as above):
+
+```sh
+gh project item-list <number> --owner <owner> --format json --limit 1000 \
+  --jq '.items[] | select(.<field> == "<ready name>") | "\(.id) \(.content.repository) \(.content.number) \(.content.title)"' |
+while read -r id repo n title; do
+  echo "$repo#$n $title (item $id) blocked by: $(gh api "repos/$repo/issues/$n/dependencies/blocked_by" \
+    --jq '[.[] | select(.state == "open") | "#\(.number)"] | join(" ")')"
+done
+```
+
+**Move a card by hand,** then confirm by reading the item itself, since the board list lags:
+
+```sh
+gh project item-edit --id <item id> --project-id <projectId> \
+  --field-id <statusFieldId> --single-select-option-id <optionId of the target state> >/dev/null
+gh api graphql -f id=<item id> -f field=<statusField> --jq '.data.node.fieldValueByName.name' -f query='
+  query($id: ID!, $field: String!) { node(id: $id) { ... on ProjectV2Item {
+    fieldValueByName(name: $field) { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }'
+```
+
+**Create a card.** Create the issue, add it to the board, then move it to `backlog`:
+
+```sh
+gh issue create -R <owner/repo> --title "<title>" --body "<body>" --label "<owner label>"
+gh project item-add <number> --owner <owner> --url <issue url> --format json --jq .id
 ```
 
 **Mark a card as blocked by another.** The API takes the blocker's numeric issue id, not its number:

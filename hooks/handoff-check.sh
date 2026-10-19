@@ -1,24 +1,34 @@
 #!/usr/bin/env bash
 # PostToolUse: once the context passes the project's handoff point, tells Claude to hand off at the next
 # clean point. Reads the real usage from the transcript, since Claude cannot measure its own context.
-# Plain sed and grep, so it runs on macOS, Linux and Git Bash without jq.
+# Plain bash, sed and grep, so it runs on macOS, Linux and Git Bash without jq.
 
 input=$(cat)
 
 # First occurrence of a string field; the common fields come before the tool's own input and output.
-field() { printf '%s' "$input" | grep -o "\"$1\": *\"[^\"]*\"" | head -1 | sed 's/.*: *"//; s/"$//; s/\\\\/\//g'; }
+# Bash's own regex, not a grep pipeline: this runs after every tool call, so forks add up.
+field() {
+  local re="\"$1\": *\"([^\"]*)\""
+  [[ $input =~ $re ]] || return 0
+  local v=${BASH_REMATCH[1]}
+  printf '%s' "${v//\\\\//}"
+}
 
 # A subagent's context is its own, and the note would reach the subagent instead of the session.
-printf '%s' "$input" | grep -q '"agent_id": *"' && exit 0
+agent_re='"agent_id": *"'
+[[ $input =~ $agent_re ]] && exit 0
 
 transcript=$(field transcript_path)
 session=$(field session_id)
 dir=$(field cwd)
 [ -f "$transcript" ] || exit 0
+marker="${TMPDIR:-/tmp}/dialed-handoff-$session"
+[ -f "$marker" ] && exit 0
 
 # The settings root is the nearest directory at or above cwd holding .claude/dialed.json.
 while [ ! -f "$dir/.claude/dialed.json" ]; do
-  up=$(dirname "$dir")
+  up=${dir%/*}
+  [ -n "$up" ] || up=/
   [ "$up" = "$dir" ] && exit 0
   dir=$up
 done
@@ -26,13 +36,10 @@ done
 handoff=$(sed -n 's/.*"handoff": *"\{0,1\}\([a-z0-9]*\)"\{0,1\}.*/\1/p' "$dir/.claude/dialed.json" | head -1)
 [ "$handoff" = off ] && exit 0
 
-marker="${TMPDIR:-/tmp}/dialed-handoff-$session"
-[ -f "$marker" ] && exit 0
-
 # The context is everything the last main-chain request sent: fresh input plus cache reads and writes.
 last=$(tail -n 400 "$transcript" | grep '"type": *"assistant"' | grep '"usage"' | grep -v '"isSidechain": *true' | tail -1)
 [ -n "$last" ] || exit 0
-num() { n=$(printf '%s' "$last" | grep -o "\"$1\": *[0-9]*" | head -1 | sed 's/.*: *//'); echo "${n:-0}"; }
+num() { local re="\"$1\": *([0-9]+)"; if [[ $last =~ $re ]]; then echo "${BASH_REMATCH[1]}"; else echo 0; fi; }
 used=$(( $(num input_tokens) + $(num cache_read_input_tokens) + $(num cache_creation_input_tokens) ))
 
 if [ -n "$handoff" ] && [ "$handoff" != auto ]; then

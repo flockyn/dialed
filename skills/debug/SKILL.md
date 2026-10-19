@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Find and fix the root cause of a failure systematically - reproduce it, narrow it down, test one hypothesis at a time, fix the cause and add a regression test. Use when a test, check, build or command fails, or the code behaves differently from what is expected.
+description: Find a failure's root cause, one hypothesis at a time, fix with a regression test. Use when something fails.
 ---
 
 # Debug

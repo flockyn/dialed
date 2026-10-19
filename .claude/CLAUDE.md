@@ -21,12 +21,43 @@ so far; follow them, and record new ones here when they are made.
 
 ## Who can trigger a skill
 
-- `using-dialed` is Claude-only (`user-invocable: false` once it is loaded by a hook).
+- `using-dialed` is Claude-only (`user-invocable: false`, a static field: off the `/` menu, still loadable).
 - `init` is user-only (`disable-model-invocation: true`).
+- A card of three points or fewer in one module gets its steps as one line from `pick` instead of loading
+  `plan`, whose text costs more than such a plan.
+- `using-dialed` lists the flow, `pick` → `worktree` → `plan` → `tdd` → `verify` → `raise` → `merge`, and
+  each skill names the next: asked to take a card to merged, a session otherwise loaded only `pick` and
+  `merge` and skipped the tests-first, verify and raise steps.
+- With `host: none` and the merge allowed up front, the flow skips `raise` and `merge` and squashes straight
+  onto a base that has not moved, moving a `local` card to done in that commit; a moved base needs `merge`.
+- The `SessionStart` hook prints the settings and the tracker's Operations after `using-dialed`, which no
+  longer lists the skills (their descriptions do), so the first step spends no turn reading them.
+- Text only some setups need stays out of the skills: the `SessionStart` hook prints
+  `using-dialed/reference/host-none.md` with `host: none` and `using-dialed/reference/workspace.md` with
+  `workspace`, and an adapter's More operations (create, mark blocked, comment) are read from its file
+  when a step needs them.
+- Checks are not rerun on a tree they already passed on: `verify` reuses a green run with nothing changed
+  since, and `merge` skips its trial when the base has not moved past the checked head.
 - `using-dialed` is loaded by a `SessionStart` hook that prints its body inside a dialed project, on
   `startup`, `clear` and `compact`; a resumed session still holds it.
+- A `PreToolUse` hook swaps the grep after a test run for `tail -30`: the model filters for a format the
+  runner no longer prints, which hid the red run in most benchmark runs, and blocking it cost a turn per
+  run. It returns `updatedInput` without a permission decision, so Claude Code still asks as usual; a
+  rewrite it cannot make cleanly, or that would not parse, is blocked instead. Sessions skipped `tdd` for a clear fix, so `pick`, asked
+  for more than starting, loads the remaining steps' skills together in one turn instead of one per turn.
 - `merge` stays loadable by Claude: if it were user-only, a merge asked for in plain words would skip its
   checklist. The guard is a hook that blocks `gh pr merge` without `--match-head-commit <sha>`.
+- On GitHub, `merge` runs its `scripts/merge.sh`, which does the whole checklist in one command and pins the merge
+  itself; `scripts/ci-merge.sh` tests it with a fake `gh`. The skill was the longest text and the most turns.
+- With `github-projects`, `trackers/github-projects.sh` lists the board and moves a card with the ids from the settings
+  and confirms it, so a move is one short command; Claude's own commands are output, the dearest tokens.
+  The raw commands stay under the adapter's More operations. `scripts/ci-board.sh` tests it.
+- A section only some runs need goes in the skill's `reference/`, linked one level deep from its
+  `SKILL.md` (worktree ports, sync's board update), so it costs nothing until read. Text every run needs
+  stays in the body: moving it would cost a read each time.
+- A script used by one skill lives in that skill's `scripts/` (`${CLAUDE_SKILL_DIR}`), and an adapter's
+  next to it in `trackers/`. Never a plugin `bin/`: its files go on every user's `PATH`, and claude.ai
+  and Cowork do not install a plugin that has one.
 - `merge` first squashes the pull request onto the latest base in a throwaway worktree and runs the full
   checks there, so what lands is what was tested, then merges pinned to the head sha that passed.
 

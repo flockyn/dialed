@@ -1,6 +1,6 @@
 ---
 name: design
-description: Settle the approach for a card before coding when it is not obvious - a new module, data model, API shape, or work across several repositories - and record the decision where the project keeps them. Use when a card needs an approach chosen; skip it for small cards.
+description: Settle a card's approach when there is a real choice (module, data model, API) and record it.
 ---
 
 # Design

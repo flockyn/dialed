@@ -43,6 +43,17 @@ For `done`, list `--state closed` without a state label. Oldest first, unless th
 Lists lag a few seconds behind an edit, so confirm a move by reading the card itself:
 `gh issue view <n> -R <owner/repo> --json labels,state`.
 
+**List the ready cards with their open blockers,** in one command per repository:
+
+```sh
+gh issue list -R <owner/repo> --state open --label "<ready label>" --limit 1000 --json number,title \
+  --jq '.[] | "\(.number) \(.title)"' |
+while read -r n title; do
+  echo "#$n $title blocked by: $(gh api "repos/<owner/repo>/issues/$n/dependencies/blocked_by" \
+    --jq '[.[] | select(.state == "open") | "#\(.number)"] | join(" ")')"
+done
+```
+
 **Move a card.** Swap the state label:
 
 ```sh
@@ -58,13 +69,6 @@ gh issue close <n> -R <owner/repo> --comment "<why, when not closed by a merge>"
 
 A merge that closes the issue leaves its label behind; remove it the same way.
 
-**Create a card.**
-
-```sh
-gh issue create -R <owner/repo> --title "<title>" --body "<body>" \
-  --label "<backlog label>" --label "<owner label>"
-```
-
 **Read a card.** With its comments, where a design decision may be:
 
 ```sh
@@ -76,6 +80,17 @@ gh issue view <n> -R <owner/repo> --json number,title,body,labels,state,comments
 
 ```sh
 gh api repos/<owner/repo>/issues/<n>/dependencies/blocked_by --jq '.[] | {number, state, html_url}'
+```
+
+## More operations
+
+For `shape`, `design` and comments; the session start prints only the Operations above.
+
+**Create a card.**
+
+```sh
+gh issue create -R <owner/repo> --title "<title>" --body "<body>" \
+  --label "<backlog label>" --label "<owner label>"
 ```
 
 **Mark a card as blocked by another.** The API takes the blocker's numeric issue id, not its number:

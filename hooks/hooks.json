@@ -1,10 +1,13 @@
 {
-  "description": "Load the dialed rules at session start, hand off a long session at a clean point, point the next session to the note, and block a merge that is not pinned to the head commit that passed the checks",
+  "description": "Load the dialed rules at session start, hand off a long session at a clean point, point the next session to the note, block a merge that is not pinned to the head commit that passed the checks, and swap a grep that would hide a test run's output for tail",
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/merge-guard.sh\"", "timeout": 10 }]
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/merge-guard.sh\"", "timeout": 10 },
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/test-guard.sh\"", "timeout": 10 }
+        ]
       }
     ],
     "PostToolUse": [

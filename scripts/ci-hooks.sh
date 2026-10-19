@@ -81,6 +81,33 @@ expect "from a subdirectory" "$out" "$rules"
 printf '%s' "$out" | grep -qE '^(---|name:|description:|user-invocable:)' && fail "the output holds frontmatter"
 echo "ok: no frontmatter"
 expect "outside a project" "$(echo "{\"cwd\":\"$work/outside\"}" | bash "$root/hooks/using-dialed.sh")" ""
+printf '%s' "$out" | grep -q '^## This project' || fail "the output does not show the project's settings"
+echo "ok: settings shown"
+mkdir -p "$work/l/.claude"
+echo '{ "host": "none", "tracker": { "type": "local", "path": "docs/board.md" } }' > "$work/l/.claude/dialed.json"
+out=$(echo "{\"cwd\":\"$work/l\"}" | bash "$root/hooks/using-dialed.sh")
+expect "with a local tracker" "$out" "Read a card's blockers"
+printf '%s' "$out" | grep -q '^## Setup' && fail "the output holds the adapter's Setup"
+echo "ok: no Setup"
+expect "host none notes" "$out" "## No code host"
+printf '%s' "$out" | grep -q '^## Workspace' && fail "a single repository gets the workspace notes"
+echo "ok: no workspace notes"
+mkdir -p "$work/g/.claude"
+echo '{ "host": "github", "workspace": { "repos": ["api", "web"] }, "tracker": { "type": "github-projects", "owner": "acme", "number": 3 } }' \
+  > "$work/g/.claude/dialed.json"
+out=$(echo "{\"cwd\":\"$work/g\"}" | bash "$root/hooks/using-dialed.sh")
+expect "workspace notes" "$out" "## Workspace"
+expect "core operations" "$out" "List the ready cards with their open blockers"
+printf '%s' "$out" | grep -q 'No code host' && fail "a GitHub project gets the host none notes"
+printf '%s' "$out" | grep -qE '^(## More operations|\*\*Create a card)' && fail "the output holds More operations"
+echo "ok: no host none notes or More operations"
+# Hook output past 10,000 characters reaches Claude only as a file path and a 2,000-character preview.
+mkdir -p "$work/big/.claude"
+echo '{ "host": "none", "workspace": { "repos": ["api", "web"] }, "tracker": { "type": "github-projects", "owner": "acme", "number": 3 } }' \
+  > "$work/big/.claude/dialed.json"
+size=$(echo "{\"cwd\":\"$work/big\"}" | bash "$root/hooks/using-dialed.sh" | wc -c | tr -d ' ')
+[ "$size" -lt 9000 ] || fail "the session start prints $size characters, near the 10,000 cap"
+echo "ok: session start prints $size characters, with every note"
 echo "::endgroup::"
 
 echo "hook checks passed"

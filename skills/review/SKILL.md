@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a pull request against its card and the project's conventions - scope, correctness, tests, security and leftovers - and report findings ranked by severity. Use when the user asks for a review, or when pick stops at the review cap and the cards in review need one.
+description: Review a pull request against its card and conventions, findings by severity. Use when asked.
 ---
 
 # Review

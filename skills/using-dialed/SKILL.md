@@ -1,42 +1,31 @@
 ---
 name: using-dialed
-description: Use at the start of any session in a project that uses dialed, before picking up work, writing code, opening a PR or merging. Lists the dialed skills and the rules that hold in every step.
+description: Delivers tracker cards with dialed's rules and step order. Use in a project with .claude/dialed.json, before any card work.
 user-invocable: false
 ---
 
 # Using dialed
 
-Dialed takes work from a tracker card to a verified merge. Each step has its own skill; use the one that
-matches the moment instead of improvising.
+Dialed takes a tracker card to a verified merge, one skill per step. `init` is the user's; suggest
+`/dialed:init` when `.claude/dialed.json` is missing.
 
-## Rules that hold in every step
+## Rules
 
-- **Merge only when the user says so.** Finishing review is not permission to merge.
-- **Build only what the card needs.** No refactors or extras outside its scope.
-- **Don't over-engineer.** The simplest change that works: no abstractions, options or layers for needs
-  the card doesn't have. A second real use is the trigger to generalize, not the first.
-- **Never claim done without evidence.** Run the project's checks and report the real output, failures included.
-- **Subagents only when the user asks for them.**
-- **Keep each project self-contained.** Never name or copy from unrelated projects in code, commits or PRs.
-- **The project's own conventions win.** When its docs and a dialed skill disagree, follow the project and say so.
+- **Merge only when the user says so.** A finished review is not permission.
+- **Only what the card needs**, the simplest way: no extras, abstractions or options.
+- **Evidence before "done":** run the checks and report the real output, failures included.
+- **Few turns:** read all a step needs in one command; chain each edit with its check. Edit with
+  `perl -pi -e`, not `sed -i`, which differs on macOS.
+- **Subagents only when asked.** Never name or copy from unrelated projects.
+- **The project's conventions win;** say so when they differ from a skill.
 
-## Skills
+## Flow
 
-| Skill | Use when |
-|---|---|
-| `using-dialed` | Starting a session (this skill) |
-| `init` | Setting dialed up for a project; the user runs it. If `.claude/dialed.json` is missing, suggest `/dialed:init` |
-| `shape` | The user brings new work that is not on the tracker yet, or a card is too big for one pull request |
-| `pick` | The user wants to start work or asks what's next |
-| `delegate` | The user asks for subagents or for several cards to be worked in parallel |
-| `worktree` | A card was just picked, the user wants an isolated workspace, or a merged card's worktree should go |
-| `design` | A card's approach is not obvious (new module, data model, API shape, several repos); skip for small cards |
-| `plan` | A card was picked and its worktree is ready, before writing its code |
-| `tdd` | Writing or changing code with behaviour to test, or adding a bug's regression test |
-| `debug` | A test, check, build or command fails, or the code behaves differently than expected |
-| `verify` | Before calling a card done or opening a pull request, or when the user asks if the work is finished |
-| `review` | The user asks for a review, or `pick` stopped at the review cap |
-| `handoff` | The context passed the handoff point, the user asks to hand off, or a handoff note is waiting |
-| `raise` | The card's work is done and verified, or the user asks to open a pull request |
-| `merge` | The user says to merge a pull request, in any words |
-| `sync` | The base moved or a merge stopped on a conflict, or the board looks out of step with the PRs |
+`pick` → `worktree` (with `worktrees` set) → `plan` → `tdd` → `verify` → `raise` → `merge`, also when
+asked for the whole way, never skipped because the change looks small: a clear fix still loads `tdd`,
+and its test fails before the fix is written. `design` when the approach is open, `debug` when
+something fails, `review` when asked. The settings, setup notes and the tracker's Operations follow:
+never read them again.
+
+With `host: none`, see [reference/host-none.md](reference/host-none.md); with `workspace` set,
+[reference/workspace.md](reference/workspace.md).

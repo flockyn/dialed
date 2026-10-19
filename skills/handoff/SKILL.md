@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Hand a long session over to a fresh one at a clean point, through a note the next session picks up. Use when dialed says the context passed the handoff point, when the user asks to hand off, or when a new session finds a handoff note.
+description: Hand a long session to a fresh one through a note. Use when dialed says so, asked, or a note waits.
 ---
 
 # Handoff
