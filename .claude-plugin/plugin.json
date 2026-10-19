@@ -1,6 +1,6 @@
 {
   "name": "dialed",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Ship work from card to merged, fast and clean: tracker-aware planning, isolated worktrees, tests, review and a verified merge",
   "author": {
     "name": "Flockyn",
