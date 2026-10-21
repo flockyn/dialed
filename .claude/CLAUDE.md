@@ -113,7 +113,8 @@ so far; follow them, and record new ones here when they are made.
 - `handoff` is `auto`, a token count, or `off`. A `PostToolUse` hook reads the real usage from the
   transcript, since Claude cannot measure its own context, and says once per session when it passes.
 - A subagent is held to the same point by its own transcript (`<session>/subagents/agent-<id>.jsonl`) and,
-  past it, is told to commit and report to the lead what is left, not to write a note.
+  past it, is told to commit and report to the lead what is left, not to write a note. `delegate` starts
+  a fresh agent on the same worktree with that report, at most twice per card, then asks the user.
 - `auto` is 85% of the model's window, not a `PreCompact` hook: a local session compacts only after the
   API rejects a request, too late to hand off, and hooks are not told the window. The script maps Claude 5
   and `[1m]` models to 1M and older ones to 200K, honouring `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; add a line

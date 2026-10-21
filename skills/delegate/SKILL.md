@@ -37,6 +37,9 @@ Start the agents together, one per card, each told:
 
 ## 4. Take each result
 
+- An agent stopped at the handoff point is unfinished: read its diff so far, then start a fresh agent in
+  the same worktree with the step 3 brief plus its report (done, sha, left). After two such restarts on a
+  card, stop and tell the user: the card likely belongs back in `shape`.
 - Read the agent's diff yourself (`git -C <path> diff origin/<base>...HEAD`); its report is not evidence.
 - Run `verify` in its worktree. Anything missing or failing: fix it, or send it back to the same agent.
 - Then `raise` it, one pull request per card. Merging still waits for the user's word.
