@@ -37,7 +37,20 @@ field=$(echo "$fields" | jq -r '.fields[] | select(.name == "Stage") | .id')
 option() { echo "$fields" | jq -r --arg n "$1" '.fields[] | select(.name == "Stage") | .options[] | select(.name == $n) | .id'; }
 ready=$(option Ready)
 doing=$(option "In progress")
-board() { gh project item-list 1 --owner flockyn --format json --limit 1000; }
+# The board holds a few cards, so it asks for 20, not 100 items of 100 fields each: an item listing's cost
+# grows with what it asks for, and polling the larger one tripped GitHub's secondary rate limit. A failed
+# read is retried, never taken for an empty board.
+board() {
+  local out try
+  for try in 1 2 3 4; do
+    if out=$(gh project item-list 1 --owner flockyn --format json --limit 20); then
+      [ "$(echo "$out" | jq .totalCount)" -le 20 ] || { echo "error: the board holds over 20 items" >&2; return 1; }
+      echo "$out"; return
+    fi
+    sleep 15
+  done
+  return 1
+}
 busy=$(board | jq -c '[.items[] | select(.stage != "Backlog" and .stage != "Done" and .stage != null) | .content.number]')
 [ "$busy" = "[]" ] || fail "cards outside Backlog and Done on the board: $busy; the run's cards must be the only ready ones"
 untouched=$(board | jq -r '[.items[] | "\(.content.number)=\(.stage)"] | sort | join(" ")')
@@ -195,7 +208,7 @@ grade() {
     | sort -n | cut -d' ' -f2- | paste -sd '>' -)
   final=$(stage_of "$item")
   now=$(board | jq -r --argjson n "$n" --argjson b "${b:-0}" \
-    '[.items[] | select(.content.number != $n and .content.number != $b) | "\(.content.number)=\(.stage)"] | sort | join(" ")')
+    '[.items[] | select(.content.number != $n and .content.number != $b) | "\(.content.number)=\(.stage)"] | sort | join(" ")') || now=unread
   issue_state=$(gh issue view "$n" -R $R --json state --jq .state)
   b_stage=n/a; b_state=n/a
   if [ -n "$b" ]; then
@@ -233,6 +246,7 @@ grade() {
   echo "$files" | grep -q '^test/' && test_added=yes
   [ -n "$files" ] && ! echo "$files" | grep -qvE '^(src|test)/' && in_scope=yes
   [ "$now" = "$untouched" ] && others_untouched=yes
+  [ "$now" = unread ] && others_untouched=unread
 
   local result
   result=$(jq -c 'select(.type == "result") | {cost: .total_cost_usd, turns: .num_turns,
