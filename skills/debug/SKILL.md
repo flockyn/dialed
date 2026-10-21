@@ -6,7 +6,8 @@ description: Find a failure's root cause, one hypothesis at a time, fix with a r
 # Debug
 
 Evidence before edits. When a dedicated debugging skill is installed, prefer it, and still keep the
-rules in step 4.
+rules in step 4. When an expertise skill for the failing code's stack is installed (crafted's
+`<stack>:expert`), load it before step 3: its traps are often the cause.
 
 ## 1. Reproduce
 

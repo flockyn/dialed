@@ -6,6 +6,8 @@ description: Build a card test-first: a failing test per point, the least code t
 # TDD
 
 One loop per point of the card. Prefer a dedicated TDD skill when installed, still ending with step 4.
+When an expertise skill for the card's stack is installed (crafted's `<stack>:expert`, such as
+`go:expert`), load it before the first point and write the code by it.
 
 1. **How the project tests:** write tests like the existing ones (framework, layout, naming, helpers);
    find how to run one and the full `checks`. No tests or framework: ask; never add one unasked.

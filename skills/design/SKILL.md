@@ -6,7 +6,8 @@ description: Settle a card's approach when there is a real choice (module, data 
 # Design
 
 Only for a real choice. A card whose approach is clear from the code goes straight to `plan`. When a
-dedicated design or architecture skill is installed, prefer it, then record the decision as in step 4.
+dedicated design or architecture skill is installed (crafted's `architecture:design`), use it to weigh
+the options in step 3, then record the decision as in step 4.
 
 ## 1. Read first
 

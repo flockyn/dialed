@@ -7,7 +7,10 @@ description: Review a pull request against its card and conventions, findings by
 
 Review so `merge` gets work worth merging. Reviewing is not merging, and a clean review is not permission
 to merge. When a code-review skill is installed (Claude Code's `code-review`), run it on the pull request
-for step 3, without `--comment` or `--fix`, then report and post as in steps 4 and 5.
+for step 3, without `--comment` or `--fix`, then report and post as in steps 4 and 5. When a reviewer
+agent for the diff's stack is installed (crafted's `<stack>:reviewer`, such as `go:reviewer`, and
+`security:auditor` when the diff touches auth, payments or secrets), start it on the diff for step 3 too,
+and fold its findings into step 4's report.
 
 ## 1. Find the pull request
 

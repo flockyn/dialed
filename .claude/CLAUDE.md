@@ -11,6 +11,11 @@ so far; follow them, and record new ones here when they are made.
   may say to prefer it, but never depends on it.
 - Claude Code's own `code-review` and `simplify` are used when present: `review` runs `code-review` for its
   findings and posts them itself, and `tdd` runs `simplify` on the diff before its final checks.
+- Stack expertise lives in crafted (`flockyn/crafted`), a separate marketplace with one plugin per stack,
+  never in dialed: bundled, every dialed user would pay for every stack's descriptions in every session.
+  When installed, `design` uses `architecture:design`, `tdd` and `debug` load `<stack>:expert`, and
+  `review` starts `<stack>:reviewer` (and `security:auditor` for auth, payments or secrets) next to its
+  own pass. Dialed works the same without them.
 - Build only what a real project needs now: no abstractions, options or layers ahead of a real need.
 
 ## Naming
