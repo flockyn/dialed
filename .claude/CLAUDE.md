@@ -82,8 +82,8 @@ so far; follow them, and record new ones here when they are made.
   Linux and Windows (Claude Code runs Bash through Git Bash there).
 - `verify` runs the `checks` for real, holds the diff against the card's points, and checks the tree for
   leftovers; only all three clean lets `raise` or "done" go on. Adapters gained "Read a card" for it.
-- `review` reports in the conversation and posts to GitHub only when asked; it never approves the
-  user's own pull request (it comments instead) and a failing or pending check is a blocking finding.
+- `review` reports in the conversation, extremely concise, and posts to GitHub only when asked; it never
+  approves the user's own pull request (it comments instead) and a failing or pending check is blocking.
 - `shape` shows the cards and creates them only after the user confirms, in `backlog` or `ready` as they
   say. Each card is one pull request with checkable points; out of scope is noted, never carded unasked.
 - `design` runs only for a real choice, with two or three options at most, and records the decision where
@@ -112,6 +112,8 @@ so far; follow them, and record new ones here when they are made.
   which a later fetch would satisfy. Tracker moves it finds are listed and wait for the user's OK.
 - `handoff` is `auto`, a token count, or `off`. A `PostToolUse` hook reads the real usage from the
   transcript, since Claude cannot measure its own context, and says once per session when it passes.
+- A subagent is held to the same point by its own transcript (`<session>/subagents/agent-<id>.jsonl`) and,
+  past it, is told to commit and report to the lead what is left, not to write a note.
 - `auto` is 85% of the model's window, not a `PreCompact` hook: a local session compacts only after the
   API rejects a request, too late to hand off, and hooks are not told the window. The script maps Claude 5
   and `[1m]` models to 1M and older ones to 200K, honouring `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; add a line

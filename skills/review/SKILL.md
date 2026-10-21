@@ -52,6 +52,7 @@ Read the surrounding code when the diff alone cannot settle a point; do not gues
 
 Each finding has file:line, what is wrong, why it matters and a concrete fix, most severe first, marked
 **blocking** or **suggestion**. No praise padding, no style nits the project's linters already cover.
+Be extremely concise: sacrifice grammar for concision.
 
 ```markdown
 **Review · #57 feat: export invoices as CSV** at `a1b2c3d` for card #42
