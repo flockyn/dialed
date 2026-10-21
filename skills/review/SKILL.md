@@ -7,7 +7,7 @@ description: Review a pull request against its card and conventions, findings by
 
 Review so `merge` gets work worth merging. Reviewing is not merging, and a clean review is not permission
 to merge. When a code-review skill is installed (Claude Code's `code-review`), run it on the pull request
-for step 3, without `--comment` or `--fix`, then report as in step 4.
+for step 3, without `--comment` or `--fix`, then report and post as in steps 4 and 5.
 
 ## 1. Find the pull request
 
@@ -50,33 +50,38 @@ Read the surrounding code when the diff alone cannot settle a point; do not gues
 
 ## 4. Report
 
-Each finding has file:line, what is wrong, why it matters and a concrete fix, most severe first, marked
-**blocking** or **suggestion**. No praise padding, no style nits the project's linters already cover.
-Be extremely concise: sacrifice grammar for concision.
+Each finding has file:line and what is wrong, then its **Cause** and its **Solution**, most severe first,
+marked **blocking** or **suggestion**. No praise padding, no style nits the project's linters already
+cover. Be extremely concise: sacrifice grammar for concision.
 
 ```markdown
 **Review · #57 feat: export invoices as CSV** at `a1b2c3d` for card #42
-1. **Blocking** `invoices/csv.go:48`: totals use `%v`, so 12.50 prints as 12.5. The card asks for two
-   decimals. Fix: format with `%.2f` and add a case to `TestTotals`.
-2. **Suggestion** `invoices/csv.go:12`: the header row is rebuilt per invoice. Fix: build it once.
+1. **Blocking** `invoices/csv.go:48`: 12.50 prints as 12.5; card asks two decimals.
+   - **Cause:** totals formatted with `%v`, drops trailing zeros.
+   - **Solution:** `%.2f`, add a case to `TestTotals`.
+2. **Suggestion** `invoices/csv.go:12`: header row rebuilt per invoice.
+   - **Cause:** built inside the loop.
+   - **Solution:** build once before it.
 - **Checks:** all passing
 - **Result:** one blocking finding
 ```
 
 Say plainly when there is nothing blocking.
 
-## 5. Post only when asked
+## 5. Post the findings
 
-The report stays in the conversation. Post it only when the user asks, from a temp file:
+On GitHub, a report with findings goes on the pull request as well as in the conversation, from a temp
+file. No findings: say so in the conversation and post nothing.
 
 ```sh
 body=$(mktemp)
 # write the report into "$body"
-gh pr review <n> --comment --body-file "$body"   # or --request-changes, or --approve
+gh pr review <n> --request-changes --body-file "$body"   # --comment when nothing is blocking
 rm "$body"
 ```
 
-- Never approve your own PR: when `author` equals `gh api user --jq .login`, use `--comment`.
+- Your own PR (`author` equals `gh api user --jq .login`): always `--comment`; GitHub refuses the others.
+- Approve only when the user asks, and never your own PR.
 - Never merge. Merging is the `merge` skill and waits for the user.
 
 ## Reviewing this session's own work
@@ -86,4 +91,4 @@ Be as strict as with anyone else's. List the fixes to make; make them only when 
 ## Without a code host
 
 When `host` is `none`, review the branch's diff against its local base (`git diff <base>...<branch>`) the
-same way, and report in the conversation.
+same way, and report in the conversation only: there is no pull request to post on.

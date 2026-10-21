@@ -10,7 +10,7 @@ so far; follow them, and record new ones here when they are made.
 - It is self-contained. When a dedicated skill such as `tdd` or `code-review` is installed, a dialed skill
   may say to prefer it, but never depends on it.
 - Claude Code's own `code-review` and `simplify` are used when present: `review` runs `code-review` for its
-  findings and posts nothing unasked, and `tdd` runs `simplify` on the diff before its final checks.
+  findings and posts them itself, and `tdd` runs `simplify` on the diff before its final checks.
 - Build only what a real project needs now: no abstractions, options or layers ahead of a real need.
 
 ## Naming
@@ -82,8 +82,10 @@ so far; follow them, and record new ones here when they are made.
   Linux and Windows (Claude Code runs Bash through Git Bash there).
 - `verify` runs the `checks` for real, holds the diff against the card's points, and checks the tree for
   leftovers; only all three clean lets `raise` or "done" go on. Adapters gained "Read a card" for it.
-- `review` reports in the conversation, extremely concise, and posts to GitHub only when asked; it never
-  approves the user's own pull request (it comments instead) and a failing or pending check is blocking.
+- `review` reports extremely concisely, each finding with its Cause and Solution, and on GitHub posts a
+  report with findings on the pull request: request changes when one is blocking, else a comment, and
+  only a comment on the user's own. It approves only when asked. A failing or pending check is blocking.
+  With `host: none` the report stays in the conversation.
 - `shape` shows the cards and creates them only after the user confirms, in `backlog` or `ready` as they
   say. Each card is one pull request with checkable points; out of scope is noted, never carded unasked.
 - `design` runs only for a real choice, with two or three options at most, and records the decision where
