@@ -51,7 +51,19 @@ expect "auto, window override" "$(CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000 check g
   "handoff point of 340000"
 expect "off" "$(check h '{"handoff": "off"}' claude-opus-5-5 990000)" ""
 expect "no settings" "$(check i '' claude-opus-5-5 990000)" ""
-expect "subagent" "$(check j '{"handoff": 1000}' claude-opus-5-5 5000 ',"agent_id":"a1"')" ""
+
+# Subagent a1 of session $1 sent $2 tokens on its last request; the main session sent 500.
+subagent() {
+  local t="$work/$1/subagents/agent-a1.jsonl"
+  mkdir -p "${t%/*}"
+  echo '{"type":"assistant","isSidechain":true,"agentId":"a1","message":{"model":"claude-opus-5-5","usage":{"input_tokens":'"$2"',"cache_read_input_tokens":0,"cache_creation_input_tokens":0}}}' > "$t"
+  check "$1" '{"handoff": 1000}' claude-opus-5-5 500 ',"agent_id":"a1","agent_type":"general-purpose"'
+}
+expect "subagent, under" "$(subagent j 999)" ""
+expect "subagent, over" "$(subagent l 5000)" "holds 5000 tokens"
+expect "subagent reports to the lead" "$(subagent m 5000)" "report to the lead"
+expect "subagent, no transcript" "$(check n '{"handoff": 1000}' claude-opus-5-5 5000 ',"agent_id":"a1"')" ""
+expect "subagent leaves the session's notice" "$(check m '{"handoff": 1000}' claude-opus-5-5 5000)" "/dialed:handoff"
 
 out=$(check k '{"handoff": 1000}' claude-opus-5-5 5000)
 expect "first notice" "$out" "additionalContext"

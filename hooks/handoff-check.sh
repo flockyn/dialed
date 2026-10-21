@@ -14,15 +14,15 @@ field() {
   printf '%s' "${v//\\\\//}"
 }
 
-# A subagent's context is its own, and the note would reach the subagent instead of the session.
-agent_re='"agent_id": *"'
-[[ $input =~ $agent_re ]] && exit 0
-
 transcript=$(field transcript_path)
 session=$(field session_id)
 dir=$(field cwd)
+# A subagent's context is its own, in <session>/subagents/agent-<id>.jsonl next to the main transcript,
+# and it cannot hand off through a note, so it is told to stop and report back to the lead instead.
+agent=$(field agent_id)
+[ -n "$agent" ] && transcript="${transcript%.jsonl}/subagents/agent-$agent.jsonl"
 [ -f "$transcript" ] || exit 0
-marker="${TMPDIR:-/tmp}/dialed-handoff-$session"
+marker="${TMPDIR:-/tmp}/dialed-handoff-$session${agent:+-$agent}"
 [ -f "$marker" ] && exit 0
 
 # The settings root is the nearest directory at or above cwd holding .claude/dialed.json.
@@ -37,7 +37,10 @@ handoff=$(sed -n 's/.*"handoff": *"\{0,1\}\([a-z0-9]*\)"\{0,1\}.*/\1/p' "$dir/.c
 [ "$handoff" = off ] && exit 0
 
 # The context is everything the last main-chain request sent: fresh input plus cache reads and writes.
-last=$(tail -n 400 "$transcript" | grep '"type": *"assistant"' | grep '"usage"' | grep -v '"isSidechain": *true' | tail -1)
+# In a subagent's own transcript every line is a sidechain.
+sidechain='"isSidechain": *true'
+[ -n "$agent" ] && sidechain='^$'
+last=$(tail -n 400 "$transcript" | grep '"type": *"assistant"' | grep '"usage"' | grep -v "$sidechain" | tail -1)
 [ -n "$last" ] || exit 0
 num() { local re="\"$1\": *([0-9]+)"; if [[ $last =~ $re ]]; then echo "${BASH_REMATCH[1]}"; else echo 0; fi; }
 used=$(( $(num input_tokens) + $(num cache_read_input_tokens) + $(num cache_creation_input_tokens) ))
@@ -61,5 +64,7 @@ fi
 
 [ "$used" -ge "$point" ] || exit 0
 touch "$marker"
+next="The handoff skill (/dialed:handoff) applies at the next clean point: finish the current step, then hand off instead of starting a new one."
+[ -n "$agent" ] && next="Finish the current step, commit it, and stop: report to the lead what is done, the commit sha and what is left, so a fresh subagent can take the rest. Do not write a handoff note."
 printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' \
-  "dialed: the context holds $used tokens, past this project's handoff point of $point. The handoff skill (/dialed:handoff) applies at the next clean point: finish the current step, then hand off instead of starting a new one."
+  "dialed: the context holds $used tokens, past this project's handoff point of $point. $next"
