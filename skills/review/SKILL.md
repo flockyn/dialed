@@ -39,6 +39,9 @@ gh pr checks <n> --json name,bucket --jq '.[] | select(.bucket != "pass" and .bu
 ## 3. Review along
 
 - **Scope:** it does what the card asks, every acceptance point, and nothing else.
+- **Impact:** past the card. For each function, export, flag, config key, schema, route or output the
+  diff changes, find its callers and consumers (`git grep`) and check they still hold. A breaking change,
+  migration or new default the card does not mention is blocking.
 - **Correctness:** logic, edge cases (empty, missing, large, concurrent), error paths.
 - **Tests:** they would fail without the change, and cover the card's points.
 - **Conventions:** the project's own, as written in its docs.
@@ -70,18 +73,18 @@ Say plainly when there is nothing blocking.
 
 ## 5. Post the findings
 
-On GitHub, a report with findings goes on the pull request as well as in the conversation, from a temp
-file. No findings: say so in the conversation and post nothing.
+On GitHub, the report goes on the pull request as well as in the conversation, from a temp file:
 
 ```sh
 body=$(mktemp)
 # write the report into "$body"
-gh pr review <n> --request-changes --body-file "$body"   # --comment when nothing is blocking
+gh pr review <n> --request-changes --body-file "$body"
 rm "$body"
 ```
 
+- **Blocking:** `--request-changes`. **Only suggestions:** `--comment`. **No findings:** `--approve` with
+  the body `LGTM`.
 - Your own PR (`author` equals `gh api user --jq .login`): always `--comment`; GitHub refuses the others.
-- Approve only when the user asks, and never your own PR.
 - Never merge. Merging is the `merge` skill and waits for the user.
 
 ## Reviewing this session's own work
