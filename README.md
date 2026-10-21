@@ -85,7 +85,7 @@ command, `/dialed:<name>`, if you want one directly.
 | [`debug`](skills/debug/SKILL.md) | A test, check or command fails | Reproduces, tests one hypothesis at a time, fixes the root cause |
 | [`verify`](skills/verify/SKILL.md) | Before calling a card done | Runs the checks, holds the diff against the card, checks for leftovers |
 | [`raise`](skills/raise/SKILL.md) | The card is verified | Pushes and opens the pull request, linked to the card |
-| [`review`](skills/review/SKILL.md) | You ask for a review | Reviews against the card and conventions, findings by severity, using Claude Code's `/code-review` when present |
+| [`review`](skills/review/SKILL.md) | You ask for a review | Reviews against the card, conventions and what else the change touches, using Claude Code's `/code-review` when present; posts findings with cause and solution on the pull request, or approves with LGTM |
 | [`sync`](skills/sync/SKILL.md) | The base moved, or the board is out of step | Updates the branch, and lists board moves for your OK |
 | [`merge`](skills/merge/SKILL.md) | You say to merge | Trials the squash on the latest base, merges pinned to that commit, deletes the branch if set to |
 | [`handoff`](skills/handoff/SKILL.md) | The context passes the handoff point | Writes a note at a clean point so a fresh session carries on |
@@ -95,7 +95,8 @@ command, `/dialed:<name>`, if you want one directly.
 - **Session start:** loads the dialed rules with the project's settings and tracker operations, so the
   first step reads none of them, and points to a waiting handoff note.
 - **After each tool call:** reads the real context usage and says once when the handoff point is passed
-  (`auto` is 85% of the model's window).
+  (`auto` is 85% of the model's window). A subagent past it commits and reports back, and `delegate`
+  starts a fresh one to carry on.
 - **Before a shell command:** blocks `gh pr merge` unless it is pinned with `--match-head-commit <sha>`,
   and swaps a `grep` after a test run for `tail -30`, so a failing run stays visible. The swap leaves
   the permission prompt to Claude Code as usual.
