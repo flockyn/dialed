@@ -127,15 +127,19 @@ run_arm() {
   fi
   n=$(new_card "Show totals with two decimals ($id)" "$here/card.md")
   item=$(to_ready "$n")
-  # The board list lags behind a move: start the agent only once it lists the run's cards as Ready, or
-  # every arm may see an empty board.
+  # The board list lags behind a move, at times by minutes: start the agent only once it lists the run's
+  # cards as Ready, or every arm may see an empty board. A run that gives up removes its cards first, or
+  # the next run finds them on the board.
   local want listed tries=0
   want=$(printf '%s\n' $n ${b:-} | sort | paste -sd ' ' -)
   until listed=$(board | jq -r --arg r Ready '[.items[] | select(.stage == $r) | .content.number] | sort | map(tostring) | join(" ")') \
       && [ "$listed" = "$want" ]; do
     tries=$((tries + 1))
-    [ $tries -le 12 ] || fail "the board still lists Ready as \"$listed\", not \"$want\""
-    sleep 5
+    if [ $tries -gt 24 ]; then
+      cleanup "$id" "$dir" "$item" "$bitem" $n $b $c
+      fail "the board still lists Ready as \"$listed\", not \"$want\""
+    fi
+    sleep 15
   done
   echo "$case $arm $run: card #$n, blocked card #${b:-none}, base bench/$id"
 
