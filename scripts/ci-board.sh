@@ -46,6 +46,8 @@ t=$'\t'
 echo "#12" > "$fake/blocked-13"
 
 run() { (cd "$proj/deep" && FAKE=$fake PATH="$fake/bin:$PATH" bash "$root/trackers/github-projects.sh" "$@" 2>&1) || true; }
+# Only what reaches stderr when stdout is dropped, as a caller writing `> /dev/null` sees it.
+quiet() { (cd "$proj/deep" && FAKE=$fake PATH="$fake/bin:$PATH" bash "$root/trackers/github-projects.sh" "$@" 2>&1 > /dev/null) || true; }
 expect() { printf '%s' "$2" | grep -qF -- "$3" || fail "$1: expected \"$3\" in: $2"; echo "ok: $1"; }
 
 echo "::group::board"
@@ -69,12 +71,17 @@ expect "move uses the settings' ids" "$(cat "$fake/edited")" \
 echo "Ready" > "$fake/now"
 expect "move not taken" "$(run move I12 doing)" "stop: I12 is in \"Ready\", not \"In progress\""
 expect "unknown state" "$(run move I12 later)" "stop: no state later in the settings"
+expect "stop on stderr" "$(quiet move I12 later)" "stop: no state later in the settings"
+echo "In progress" > "$fake/now"
+[ -z "$(quiet move I12 doing)" ] || fail "a move writes to stderr: $(quiet move I12 doing)"
+echo "ok: success on stdout only"
 expect "move needs both" "$(run move I12)" "usage: github-projects.sh move"
 
 sed -i.bak 's/github-projects/github-issues/' "$proj/.claude/dialed.json"
 expect "other trackers" "$(run list)" "github-projects.sh is for the github-projects tracker"
 rm -r "$proj/.claude"
 expect "no settings" "$(run list)" "no .claude/dialed.json here or above"
+expect "no settings on stderr" "$(quiet move I12 ready)" "no .claude/dialed.json here or above"
 echo "::endgroup::"
 
 echo "board checks passed"

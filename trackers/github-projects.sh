@@ -8,7 +8,7 @@
 # Lists follow the owner label in .claude/dialed.local.json, except review, which counts the whole team.
 set -uo pipefail
 
-stop() { echo "stop: $*"; exit 1; }
+stop() { echo "stop: $*" >&2; exit 1; }
 
 dir=$PWD
 while [ ! -f "$dir/.claude/dialed.json" ]; do

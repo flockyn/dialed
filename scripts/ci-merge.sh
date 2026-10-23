@@ -68,6 +68,9 @@ reset false CONFLICTING NONE;       case_ stopped "conflicts with main" 7 --chec
 reset false MERGEABLE CHANGES_REQUESTED; case_ stopped "changes are requested" 7 --checks "make check"
 reset false MERGEABLE APPROVED "test fail"; case_ stopped "checks not passing on #7: test fail" 7 --checks "make check"
 reset false MERGEABLE NONE;         case_ stopped "--checks is required" 7
+grep -qF "stop: --checks is required" <<< "$(bash "$root/skills/merge/scripts/merge.sh" 7 2>&1 > /dev/null)" \
+  || fail "a stop is lost when stdout is dropped"
+echo "ok: stop on stderr"
 reset false MERGEABLE NONE;         case_ merged "trial: skipped" 7 --checks "false" --checked "${sha:0:7}"
 reset false MERGEABLE NONE;         case_ merged "passed on the squash" 7 --checks "make check"
 grep -q -- '--subject Show totals with two decimals (#7)' "$fake/merged" || fail "subject not taken from the title"

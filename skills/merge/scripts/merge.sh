@@ -12,7 +12,7 @@
 # nothing beyond the merged head, and keeps a local branch that a worktree has checked out.
 set -uo pipefail
 
-stop() { echo "stop: $*"; exit 1; }
+stop() { echo "stop: $*" >&2; exit 1; }
 
 n=${1:-}
 [[ $n =~ ^[0-9]+$ ]] || { echo "usage: merge.sh <pr number> --checks \"<command>\" [--checked <sha>] [--subject \"<subject>\"] [--delete-branch]"; exit 2; }
