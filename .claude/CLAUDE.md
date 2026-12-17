@@ -136,8 +136,8 @@ so far; follow them, and record new ones here when they are made.
 - Merge only when the user says so: squash, pinned with `--match-head-commit`.
 - A release bumps `version` in `plugin.json` and `marketplace.json` together: `plugin update` compares
   the version, so new commits under an unchanged one reach no existing install.
-- Owned by the Flockyn organization (`flockyn/dialed`), MIT, copyright Flockyn. The repo stays private
-  until the core skills are ready.
+- Owned by the Flockyn organization (`flockyn/dialed`), MIT, copyright Flockyn. The repo is public:
+  keep names, ids and content from other projects out of commits, examples and eval fixtures.
 
 ## Benchmark
 
